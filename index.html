@@ -107,11 +107,12 @@ section.block { margin-top: 24px; }
 @media (min-width: 1100px) { .grid.three { grid-template-columns: repeat(3, 1fr); } }
 
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-.card-head {
-  width: 100%; text-align: left; background: none; border: 0; padding: 16px 16px 12px; cursor: pointer;
-  display: block; min-height: 44px;
-}
-.card-head:hover .ev-name { color: var(--accent); }
+.card-head { position: relative; padding: 16px 60px 12px 16px; cursor: pointer; min-height: 44px; }
+.ev-name a { color: inherit; }
+.ev-name a:hover { color: var(--accent); text-decoration: underline; }
+.ev-name .ext { font-size: .8em; color: var(--muted); margin-left: 4px; font-weight: 400; }
+.chev-btn { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; background: none; border-radius: 10px; cursor: pointer; display: grid; place-items: center; }
+.chev-btn:hover { background: var(--surface-2); }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
 .badge { font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
 .badge.tour { background: var(--accent-soft); color: var(--accent); }
@@ -123,7 +124,7 @@ section.block { margin-top: 24px; }
 .ev-name { font-size: 1.1rem; font-weight: 700; line-height: 1.3; margin: 0; }
 .ev-sub { color: var(--muted); font-size: .88rem; margin-top: 2px; }
 .summary { margin: 8px 0 0; font-size: .95rem; }
-.chev { float: right; width: 22px; height: 22px; color: var(--muted); transition: transform .2s; margin-left: 8px; }
+.chev { width: 22px; height: 22px; color: var(--muted); transition: transform .2s; }
 [aria-expanded="true"] .chev { transform: rotate(180deg); }
 
 /* Leaderboard table */
@@ -178,6 +179,9 @@ section.block { margin-top: 24px; }
 .cal-date { color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
 .cal-name { font-weight: 600; }
 .cal-name .badge { margin-left: 6px; vertical-align: 1px; }
+.cal-name a { color: inherit; }
+.cal-name a:hover { color: var(--accent); }
+.cal-name .ext { font-size: .8em; color: var(--muted); margin-left: 3px; }
 .cal-status { font-size: .8rem; color: var(--muted); white-space: nowrap; }
 .cal-status.live { color: var(--live); font-weight: 700; }
 @media (max-width: 560px) {
@@ -346,15 +350,18 @@ const TOUR_SUGGESTIONS = [
 ];
 
 const DEFAULT_NEWS = [
-  { id: 'espn-json', name: 'ESPN Golf',          type: 'espn',  url: ESPN + 'news?limit=50', enabled: true, direct: true },
+  { id: 'espn-json', name: 'ESPN Golf',          type: 'espn',  url: ESPN + 'pga/news?limit=50', fallback: 'https://www.espn.com/espn/rss/golf/news', enabled: true, direct: true },
   { id: 'bbc',       name: 'BBC Sport Golf',     type: 'rss',   url: 'https://feeds.bbci.co.uk/sport/golf/rss.xml', enabled: true },
   { id: 'guardian',  name: 'The Guardian Golf',  type: 'rss',   url: 'https://www.theguardian.com/sport/golf/rss', enabled: true },
   { id: 'sky',       name: 'Sky Sports Golf',    type: 'rss',   url: 'https://www.skysports.com/rss/12176', enabled: true },
-  { id: 'golfdigest',name: 'Golf Digest',        type: 'rss',   url: 'https://www.golfdigest.com/feed/rss', enabled: true },
-  { id: 'golfweek',  name: 'Golfweek',           type: 'rss',   url: 'https://golfweek.usatoday.com/feed/', enabled: true },
+  // Golf Digest and Golfweek publish no reliable public feed: try news-search feeds, then their own feed addresses
+  { id: 'golfdigest',name: 'Golf Digest',        type: 'rss',   url: 'https://www.bing.com/news/search?q=site%3Agolfdigest.com&format=rss&mkt=en-US', alts: ['https://www.golfdigest.com/feed/rss', 'https://news.google.com/rss/search?q=site:golfdigest.com+golf+when:7d&hl=en-US&gl=US&ceid=US:en'], enabled: true },
+  { id: 'golfweek',  name: 'Golfweek',           type: 'rss',   url: 'https://www.bing.com/news/search?q=site%3Agolfweek.usatoday.com&format=rss&mkt=en-US', alts: ['https://golfweek.usatoday.com/feed/', 'https://news.google.com/rss/search?q=site:golfweek.usatoday.com+golf+when:7d&hl=en-US&gl=US&ceid=US:en'], enabled: true },
 ];
 const NEWS_SUGGESTIONS = [
   { id: 'golfmonthly', name: 'Golf Monthly',         type: 'rss', url: 'https://www.golfmonthly.com/feeds/all' },
+  { id: 'bunkered',    name: 'bunkered',             type: 'rss', url: 'https://www.bunkered.co.uk/feed/' },
+  { id: 'eur-news',    name: 'ESPN DP World Tour news', type: 'espn', url: ESPN + 'eur/news', direct: true },
   { id: 'golfcom',     name: 'GOLF.com',             type: 'rss', url: 'https://golf.com/feed/' },
   { id: 'ncg',         name: 'National Club Golfer', type: 'rss', url: 'https://www.nationalclubgolfer.com/feed/' },
   { id: 'espn-rss',    name: 'ESPN Golf (RSS)',      type: 'rss', url: 'https://www.espn.com/espn/rss/golf/news' },
@@ -378,7 +385,9 @@ const DEFAULTS = {
   otherRefreshMin: 15,
   comingUpDays: 14,
   leaderboardRows: 10,
-  newsCount: 20,
+  newsCount: 16,
+  version: 4,
+  eventSites: {},
   theme: 'auto',
   filter: 'all',
   calRange: 'upcoming',
@@ -389,6 +398,40 @@ const MAJORS = [
   /chevron championship/i, /women'?s pga championship/i, /u\.?s\.? women'?s open/i, /evian championship/i, /(aig )?women'?s (british )?open$/i
 ];
 const TEAM_EVENTS = /ryder cup|presidents cup|solheim cup/i;
+
+/* Official event homepages. Known events first, then any non-ESPN link in the feed, then a search that opens the top result. */
+const OFFICIAL_SITES = [
+  [/masters tournament|^the masters$/i, 'https://www.masters.com/'],
+  [/^pga championship$/i, 'https://www.pgachampionship.com/'],
+  [/^u\.?s\.? open$/i, 'https://www.usopen.com/'],
+  [/^the open( championship)?$|^\d+(st|nd|rd|th)? open championship$/i, 'https://www.theopen.com/'],
+  [/chevron championship/i, 'https://www.chevronchampionship.com/'],
+  [/women'?s pga championship/i, 'https://www.kpmgwomenspgachampionship.com/'],
+  [/u\.?s\.? women'?s open/i, 'https://www.uswomensopen.com/'],
+  [/evian championship/i, 'https://www.evianchampionship.com/'],
+  [/(aig )?women'?s (british )?open$/i, 'https://www.aigwomensopen.com/'],
+  [/ryder cup/i, 'https://www.rydercup.com/'],
+  [/presidents cup/i, 'https://www.presidentscup.com/'],
+  [/solheim cup/i, 'https://www.solheimcup.com/'],
+  [/^the players( championship)?$/i, 'https://www.theplayers.com/'],
+  [/genesis scottish open/i, 'https://www.scottishopengolf.com/'],
+  [/bmw pga championship/i, 'https://www.europeantour.com/dpworld-tour/bmw-pga-championship/'],
+  [/dp world tour championship/i, 'https://www.europeantour.com/dpworld-tour/dp-world-tour-championship/'],
+];
+function officialUrl(name, links) {
+  const n = String(name || '').trim();
+  const custom = (S.eventSites || {})[n.toLowerCase()];
+  if (custom) return { href: custom, kind: 'custom' };
+  for (const [re, url] of OFFICIAL_SITES) if (re.test(n)) return { href: url, kind: 'known' };
+  const ext = (links || []).find(l => { try { return !/(^|\.)espn(cdn)?\.(com|co\.uk|go\.com)$/i.test(new URL(l.href).hostname); } catch { return false; } });
+  if (ext) return { href: ext.href, kind: 'feed' };
+  return { href: 'https://duckduckgo.com/?q=' + encodeURIComponent('\\' + n + ' golf official site'), kind: 'search' };
+}
+function titleLink(name, links) {
+  const o = officialUrl(name, links);
+  const tip = o.kind === 'search' ? 'Find the official event website' : 'Official event website';
+  return `<a href="${esc(o.href)}" target="_blank" rel="noopener noreferrer" title="${tip}">${esc(name)}<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (${tip}, opens in a new tab)</span></a>`;
+}
 
 /* ------------------------------------------------------------------ *
  * Utilities
@@ -450,12 +493,26 @@ function toast(msg) {
 function loadSettings() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE_KEY));
-    if (s && typeof s === 'object') return Object.assign(clone(DEFAULTS), s);
+    if (s && typeof s === 'object') {
+      const m = Object.assign(clone(DEFAULTS), s);
+      if ((s.version || 1) < 2) { if (s.newsCount === 20 || s.newsCount == null) m.newsCount = 16; }
+      if ((s.version || 1) < 3) { // replace broken default news URLs with the fixed ones
+        const fixed = Object.fromEntries(DEFAULT_NEWS.map(n => [n.id, n.url]));
+        const old = { 'espn-json': /sports\/golf\/news/, golfdigest: /golfdigest\.com\/feed/, golfweek: /golfweek\.usatoday\.com\/feed/ };
+        (m.news || []).forEach(n => { if (old[n.id] && old[n.id].test(n.url)) n.url = fixed[n.id]; });
+      }
+      if ((s.version || 1) < 4) { // Google News blocks relays: move Golf Digest and Golfweek to the new defaults with backups
+        DEFAULT_NEWS.filter(d => d.alts).forEach(d => { const n = (m.news || []).find(x => x.id === d.id); if (n && /news\.google\.com|golfdigest\.com\/feed|golfweek\.usatoday\.com\/feed/.test(n.url)) { n.url = d.url; n.alts = d.alts.slice(); } });
+      }
+      m.version = 4;
+      return m;
+    }
   } catch {}
   return clone(DEFAULTS);
 }
 let S = loadSettings();
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch {} }
+if (localStorage.getItem(STORE_KEY)) save(); // keep any migrated settings
 
 /* small persistent cache of parsed results so the page shows something instantly and survives outages */
 let CACHE = {};
@@ -504,17 +561,21 @@ async function getJSON(url) {
 
 /* Feeds: relays first (most feeds block direct reads), then a direct attempt as the fallback */
 async function getFeed(url) {
+  const why = [];
   for (const r of orderedRelays()) {
     try {
-      const txt = await fetchText(relayUrl(r, url));
+      const txt = await fetchText(relayUrl(r, url), 8000);
       const items = r.format === 'rss2json' ? parseRss2Json(txt) : parseFeedXml(txt);
       if (items.length) { lastGoodRelay = r.id; return { items, via: r.name }; }
-    } catch {}
+      why.push(r.name + ': not a feed');
+    } catch (e) { why.push(r.name + ': ' + (e.name === 'AbortError' ? 'timed out' : e.message || 'blocked')); }
   }
-  const txt = await fetchText(url);
-  const items = parseFeedXml(txt);
-  if (!items.length) throw new Error('No items');
-  return { items, via: 'direct' };
+  try {
+    const items = parseFeedXml(await fetchText(url));
+    if (items.length) return { items, via: 'direct' };
+    why.push('direct: not a feed');
+  } catch (e) { why.push('direct: ' + (e.message || 'blocked')); }
+  throw new Error(why.join('; '));
 }
 
 function parseFeedXml(txt) {
@@ -537,7 +598,15 @@ function parseFeedXml(txt) {
       date: date ? new Date(date) : null,
       img: safeUrl(img),
     };
-  }).filter(i => i.title && i.link);
+  }).filter(i => i.title && i.link).map(cleanGoogleNews);
+}
+function cleanGoogleNews(i) {
+  if (/bing\.com\/news/.test(i.link)) {
+    try { const real = new URL(i.link).searchParams.get('url'); if (real && safeUrl(real)) return { ...i, link: safeUrl(real) }; } catch {}
+    return i;
+  }
+  if (!/news\.google\./.test(i.link)) return i;
+  return { ...i, title: i.title.replace(/\s+-\s+[^-]{2,40}$/, ''), desc: '' };
 }
 function parseRss2Json(txt) {
   const j = JSON.parse(txt);
@@ -545,7 +614,25 @@ function parseRss2Json(txt) {
   return (j.items || []).map(i => ({
     title: stripHtml(i.title), link: safeUrl(i.link), desc: stripHtml(i.description).slice(0, 300),
     date: i.pubDate ? new Date(i.pubDate.replace(' ', 'T') + 'Z') : null, img: safeUrl(i.thumbnail || i.enclosure?.link || ''),
-  })).filter(i => i.title && i.link);
+  })).filter(i => i.title && i.link).map(cleanGoogleNews);
+}
+async function getNewsItems(src, info = {}) {
+  if (src.type !== 'espn') {
+    let lastErr;
+    for (const u of [src.url, ...(src.alts || [])]) {
+      try { const r = await getFeed(u); info.url = u; info.via = r.via; return r.items; } catch (e) { lastErr = e; }
+    }
+    throw lastErr || new Error('No stories');
+  }
+  try {
+    const items = parseEspnNews(await getJSON(src.url));
+    if (items.length) return items;
+    throw new Error('No stories');
+  } catch (e) {
+    const fb = src.fallback || (src.id === 'espn-json' ? 'https://www.espn.com/espn/rss/golf/news' : '');
+    if (!fb) throw e;
+    return (await getFeed(fb)).items;
+  }
 }
 function parseEspnNews(j) {
   return (j.articles || j.headlines || []).map(a => ({
@@ -625,7 +712,7 @@ function parseEvent(ev, tour) {
     state: st.state || 'pre', detail: st.detail || st.shortDetail || st.description || '',
     round: ev.status?.period || comp.status?.period || null,
     venue: venue.fullName || venue.name || '', location,
-    link: espnLink, players, major: isMajor(name), team: TEAM_EVENTS.test(name),
+    link: espnLink, links, players, major: isMajor(name), team: TEAM_EVENTS.test(name),
     defending: ev.defendingChampion?.athlete?.displayName || ev.defendingChampion?.displayName || '',
   };
 }
@@ -732,9 +819,7 @@ async function loadNews() {
   const errs = [];
   const all = await Promise.all(sources.map(async src => {
     try {
-      let items;
-      if (src.type === 'espn') items = parseEspnNews(await getJSON(src.url));
-      else items = (await getFeed(src.url)).items;
+      let items = await getNewsItems(src);
       items = items.map(i => ({ ...i, source: src.name }));
       cachePut('news:' + src.url, serialise(items.slice(0, 40)));
       return items;
@@ -832,20 +917,20 @@ function liveCard(ev) {
   const sub = [fmtRange(ev.start, ev.end), ev.venue, ev.location].filter(Boolean).join(' · ');
   const more = ev.players.length > rows;
   return `<article class="card${open ? ' open' : ''}" data-key="${esc(key)}">
-    <button class="card-head" type="button" aria-expanded="${open}" data-toggle="${esc(key)}">
-      ${ICON_CHEV}
+    <div class="card-head" data-toggle="${esc(key)}">
+      <button class="chev-btn" type="button" aria-expanded="${open}" data-toggle="${esc(key)}" aria-label="${open ? 'Hide' : 'Show'} details for ${esc(ev.name)}">${ICON_CHEV}</button>
       <div class="meta">${badges(ev, ev.state === 'in')}${ev.state === 'post' ? '<span class="badge">Final</span>' : ''}</div>
-      <h3 class="ev-name">${esc(ev.name)}</h3>
+      <h3 class="ev-name">${titleLink(ev.name, ev.links)}</h3>
       <div class="ev-sub">${esc(sub)}</div>
       <p class="summary">${esc(summary(ev))}</p>
-    </button>
+    </div>
     ${ev.players.length ? `<div class="lb-wrap">${lbRows(ev, open ? 0 : rows)}</div>` : '<p class="empty">Leaderboard not available yet.</p>'}
     ${!open && more ? `<div class="more-row"><button class="text-btn" type="button" data-toggle="${esc(key)}">Show full field (${ev.players.length})</button></div>` : ''}
     <div class="details">
       <h3>News about this event</h3>
       ${newsListHtml(stories)}
       <h3>Links</h3>
-      <div class="links"><a class="link-btn" href="${esc(ev.link)}" target="_blank" rel="noopener noreferrer">Full leaderboard on ESPN ↗</a></div>
+      <div class="links"><a class="link-btn" href="${esc(officialUrl(ev.name, ev.links).href)}" target="_blank" rel="noopener noreferrer">Official event site ↗</a><a class="link-btn" href="${esc(ev.link)}" target="_blank" rel="noopener noreferrer">Full leaderboard on ESPN ↗</a></div>
       <div class="more-row" style="padding-left:0"><button class="text-btn" type="button" data-toggle="${esc(key)}">Show less</button></div>
     </div>
   </article>`;
@@ -860,17 +945,17 @@ function upcomingCard(c) {
   const sub = [fmtRange(c.start, c.end), venue, location].filter(Boolean).join(' · ');
   const defending = ev?.defending;
   return `<article class="card${open ? ' open' : ''}">
-    <button class="card-head" type="button" aria-expanded="${open}" data-toggle="${esc(key)}">
-      ${ICON_CHEV}
+    <div class="card-head" data-toggle="${esc(key)}">
+      <button class="chev-btn" type="button" aria-expanded="${open}" data-toggle="${esc(key)}" aria-label="${open ? 'Hide' : 'Show'} details for ${esc(c.name)}">${ICON_CHEV}</button>
       <div class="meta">${badges(c, false)}</div>
-      <h3 class="ev-name">${esc(c.name)}</h3>
+      <h3 class="ev-name">${titleLink(c.name, ev?.links)}</h3>
       <div class="ev-sub">${esc(sub)}</div>
       <p class="summary"><strong>${esc(countdown(c.start))}</strong>${stories.length ? ` · ${stories.length} stor${stories.length === 1 ? 'y' : 'ies'}` : ''}${defending ? ` · Defending: ${esc(defending)}` : ''}</p>
-    </button>
+    </div>
     <div class="details">
       <h3>Previews and news</h3>
       ${newsListHtml(stories)}
-      ${c.link ? `<h3>Links</h3><div class="links"><a class="link-btn" href="${esc(c.link)}" target="_blank" rel="noopener noreferrer">Event page and tee times on ESPN ↗</a></div>` : ''}
+      <h3>Links</h3><div class="links"><a class="link-btn" href="${esc(officialUrl(c.name, ev?.links).href)}" target="_blank" rel="noopener noreferrer">Official event site ↗</a>${c.link ? `<a class="link-btn" href="${esc(c.link)}" target="_blank" rel="noopener noreferrer">Tee times and field on ESPN ↗</a>` : ''}</div>
     </div>
   </article>`;
 }
@@ -946,8 +1031,8 @@ function renderCalendar() {
     else if (ev?.state === 'post' || endT < now) status = 'Finished';
     else if (c.start.getTime() <= now) status = 'This week';
     else status = countdown(c.start).replace('Starts ', '');
-    const name = esc(c.name) + `<span class="badge tour">${esc(c.tourShort)}</span>${c.major ? '<span class="badge major">Major</span>' : ''}`;
-    html += `<div class="cal-row"><div class="cal-date">${esc(fmtRange(c.start, c.end))}</div><div class="cal-name">${c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${name}</a>` : name}</div><div class="cal-status ${cls}">${esc(status)}</div></div>`;
+    const name = titleLink(c.name, ev?.links) + `<span class="badge tour">${esc(c.tourShort)}</span>${c.major ? '<span class="badge major">Major</span>' : ''}`;
+    html += `<div class="cal-row"><div class="cal-date">${esc(fmtRange(c.start, c.end))}</div><div class="cal-name">${name}</div><div class="cal-status ${cls}">${esc(status)}${c.link ? ` · <a href="${esc(c.link)}" target="_blank" rel="noopener noreferrer">ESPN</a>` : ''}</div></div>`;
   }
   el.innerHTML = html;
 }
@@ -1059,6 +1144,18 @@ function renderSettings() {
   </div>
 
   <div class="set-sec">
+    <h3>Event websites</h3>
+    <p class="help">Event titles link to the official event website. Well-known events are built in, and others use a search that opens the top result. Add an address here to fix or set one.</p>
+    ${Object.keys(S.eventSites || {}).length ? `<div class="set-list">${Object.entries(S.eventSites).map(([n, u]) => `<div class="set-item"><div class="grow"><div class="name">${esc(n)}</div><div class="url">${esc(u)}</div></div><button class="mini-btn" type="button" data-remove-site="${esc(n)}" aria-label="Remove website for ${esc(n)}">✕</button></div>`).join('')}</div>` : ''}
+    <form class="add-form" id="addSite">
+      <strong>Set an event website</strong>
+      <input name="name" placeholder="Event name exactly as shown, e.g. Hero World Challenge" required>
+      <input name="url" type="url" placeholder="https://…" required>
+      <div class="row"><button class="primary" type="submit">Save</button></div>
+    </form>
+  </div>
+
+  <div class="set-sec">
     <h3>Refresh and display</h3>
     <div class="set-list">
       <div class="field"><label for="fLive">Live scores refresh (minutes)</label><input id="fLive" type="number" min="0.5" max="60" step="0.5" value="${esc(S.liveRefreshMin)}" data-num="liveRefreshMin"></div>
@@ -1096,8 +1193,10 @@ async function testItem(key) {
       const p = parseScoreboard(await getJSON(item.url), item);
       testStatus[key] = { ok: true, msg: `✓ Working: ${p.events.length} current event(s), ${p.calendar.length} on calendar` };
     } else if (kind === 'news') {
-      const items = item.type === 'espn' ? parseEspnNews(await getJSON(item.url)) : (await getFeed(item.url)).items;
-      testStatus[key] = { ok: !!items.length, msg: items.length ? `✓ Working: ${items.length} stories` : 'No stories found' };
+      const info = {};
+      const items = await getNewsItems(item, info);
+      const how = info.url && info.url !== item.url ? ` (using backup address ${new URL(info.url).hostname})` : '';
+      testStatus[key] = { ok: !!items.length, msg: items.length ? `✓ Working: ${items.length} stories via ${info.via || 'ESPN'}${how}` : 'No stories found' };
     } else {
       const sample = 'https://feeds.bbci.co.uk/sport/golf/rss.xml';
       const txt = await fetchText(relayUrl(item, sample));
@@ -1152,6 +1251,8 @@ $('#settingsBody').addEventListener('click', e => {
   else if (b.dataset.remove) {
     const { list, item } = findItem(b.dataset.remove);
     if (item) { list.splice(list.indexOf(item), 1); changed(); renderSettings(); toast(`Removed ${item.name}`); }
+  } else if (b.dataset.removeSite) {
+    delete S.eventSites[b.dataset.removeSite]; changed(); renderSettings();
   } else if (b.dataset.up) {
     const i = S.relays.findIndex(r => r.id === b.dataset.up);
     if (i > 0) { [S.relays[i - 1], S.relays[i]] = [S.relays[i], S.relays[i - 1]]; changed(); renderSettings(); }
@@ -1180,6 +1281,9 @@ $('#settingsBody').addEventListener('submit', e => {
   } else if (f.id === 'addNews') {
     const url = safeUrl(d.url); if (!url) return toast('Please enter a valid web address');
     S.news.push({ id: 'c-' + uid(), name: d.name.trim(), type: d.type, url, enabled: true });
+  } else if (f.id === 'addSite') {
+    const url = safeUrl(d.url); if (!url) return toast('Please enter a valid web address');
+    S.eventSites = S.eventSites || {}; S.eventSites[d.name.trim().toLowerCase()] = url;
   } else if (f.id === 'addRelay') {
     if (!d.template.includes('{url}') || !safeUrl(d.template.replace('{url}', 'x'))) return toast('The relay address must include {url}');
     S.relays.push({ id: 'c-' + uid(), name: d.name.trim(), template: d.template.trim(), format: d.format, enabled: true });
@@ -1192,12 +1296,12 @@ $('#settingsBody').addEventListener('submit', e => {
  * ------------------------------------------------------------------ */
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-toggle]');
-  if (t) {
+  if (t && !e.target.closest('a')) {
     const k = t.dataset.toggle;
     state.open.has(k) ? state.open.delete(k) : state.open.add(k);
     renderLive(); renderUpcoming();
-    const card = document.querySelector(`[data-toggle="${CSS.escape(k)}"]`);
-    if (card && !state.open.has(k)) card.closest('.card')?.scrollIntoView({ block: 'nearest' });
+    const btn = document.querySelector(`.chev-btn[data-toggle="${CSS.escape(k)}"]`);
+    if (btn) { if (e.target.closest('.chev-btn')) btn.focus({ preventScroll: true }); if (!state.open.has(k)) btn.closest('.card')?.scrollIntoView({ block: 'nearest' }); }
     return;
   }
   const f = e.target.closest('[data-filter]');
