@@ -18,6 +18,7 @@
   --accent-soft: #e3f3ea;
   --under: #c0392b;
   --live: #d6336c;
+  --bogey: #2459a8;
   --warn: #b26a00;
   --shadow: 0 1px 2px rgba(0,0,0,.04), 0 2px 8px rgba(0,0,0,.04);
   --radius: 14px;
@@ -35,6 +36,7 @@
   --accent-soft: #1b3328;
   --under: #ff7b6e;
   --live: #ff6b9a;
+  --bogey: #86b0ff;
   --warn: #f0b04a;
   --shadow: none;
   color-scheme: dark;
@@ -69,7 +71,7 @@ header.top {
   .top-inner { flex-wrap: wrap; row-gap: 2px; padding: 8px 14px; }
   .top-actions { margin-left: auto; }
   .updated { order: 3; width: 100%; margin-left: 0; font-size: .78rem; }
-  main { padding: 12px 14px 56px; }
+  main { padding: 12px 14px 8px; }
 }
 .icon-btn {
   min-width: 44px; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--border);
@@ -83,7 +85,7 @@ header.top {
 .spin svg { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-main { max-width: 1240px; margin: 0 auto; padding: 16px 20px 64px; }
+main { max-width: 1240px; margin: 0 auto; padding: 16px 20px 8px; }
 .banner { background: var(--accent-soft); border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; margin-bottom: 16px; font-size: .92rem; }
 .banner.warn { background: color-mix(in srgb, var(--warn) 14%, var(--surface)); }
 
@@ -153,11 +155,62 @@ section.block { margin-top: 24px; }
 .link-btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); font-size: .9rem; color: var(--text); }
 .link-btn:hover { text-decoration: none; border-color: var(--accent); }
 .more-row { padding: 6px 16px 14px; }
+.more-row:empty { display: none; }
 .text-btn { background: none; border: 0; color: var(--accent); font-weight: 600; cursor: pointer; padding: 10px 0; min-height: 44px; }
+
+/* Player rows and scorecards */
+.lb tr.pl { cursor: pointer; }
+@media (hover: hover) { .lb tr.pl:hover td { background: var(--surface-2); } }
+.lb tr.pl.open td { background: var(--accent-soft); border-bottom-color: transparent; }
+.pl-btn { background: none; border: 0; padding: 4px 0; margin: -4px 0; text-align: left; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font: inherit; color: inherit; }
+.pl-btn .pl-chev { width: 14px; height: 14px; color: var(--muted); flex: none; transition: transform .2s; }
+.pl-btn[aria-expanded="true"] .pl-chev { transform: rotate(90deg); color: var(--accent); }
+.lb td.sc-cell { padding: 2px 0 14px; background: var(--accent-soft); }
+.sc-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin: 0 6px; }
+.sc-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: .85rem; }
+.sc-top strong { font-size: .9rem; }
+.sc-rounds { display: inline-flex; gap: 4px; margin-left: auto; }
+.sc-rounds button { min-width: 40px; min-height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; font-size: .8rem; }
+.sc-rounds button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+table.sc { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; font-size: .82rem; margin-bottom: 6px; }
+table.sc th, table.sc td { text-align: center; padding: 3px 0; border: 0; vertical-align: baseline; }
+table.sc th:first-child { text-align: left; vertical-align: baseline; padding-left: 7px; width: 3.8em; color: var(--muted); font-weight: 600; font-size: .72rem; text-transform: uppercase; }
+table.sc .tot { width: 2.6em; font-weight: 700; }
+table.sc tr.hole th, table.sc tr.hole td { background: var(--surface-2); color: var(--muted); font-size: .72rem; font-weight: 600; }
+table.sc tr.hole th:first-child { border-radius: 6px 0 0 6px; }
+table.sc tr.hole td:last-child { border-radius: 0 6px 6px 0; }
+table.sc tr.par td { color: var(--muted); }
+.mk { display: inline-grid; place-items: center; width: 24px; height: 24px; font-weight: 600; line-height: 1; vertical-align: baseline; }
+.s-eagle .mk { border: 1.5px solid var(--under); border-radius: 50%; outline: 1.5px solid var(--under); outline-offset: 1.5px; color: var(--under); width: 20px; height: 20px; }
+.s-birdie .mk { border: 1.5px solid var(--under); border-radius: 50%; color: var(--under); }
+.s-bogey .mk { border: 1.5px solid var(--bogey); color: var(--bogey); }
+.s-double .mk { border: 1.5px solid var(--bogey); outline: 1.5px solid var(--bogey); outline-offset: 1.5px; color: var(--bogey); width: 20px; height: 20px; }
+.sc-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: .75rem; margin-top: 4px; }
+.sc-legend > span { display: inline-flex; align-items: center; gap: 4px; }
+/* every legend symbol takes the same 18px box, so the gap to its label is identical */
+.sc-legend .mk { width: 18px; height: 18px; font-size: 0; margin: 0; flex: none; }
+.sc-legend .s-eagle .mk, .sc-legend .s-double .mk { width: 12px; height: 12px; margin: 3px; }
+.sc-msg { color: var(--muted); font-size: .88rem; padding: 6px 2px; }
+.collapse-btn { min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-size: .85rem; }
+.collapse-btn:hover { border-color: var(--accent); }
+.lb-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 8px 6px; color: var(--muted); font-size: .8rem; }
+@media (max-width: 420px) { table.sc { font-size: .76rem; } table.sc .mk { width: 21px; height: 21px; } table.sc .s-eagle .mk, table.sc .s-double .mk { width: 17px; height: 17px; } table.sc th:first-child { width: 3.5em; padding-left: 5px; } table.sc .tot { width: 2.4em; } }
 
 /* News */
 .news-list { list-style: none; margin: 0; padding: 0; }
 .news-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+#news .news-item { cursor: pointer; align-items: flex-start; }
+#news .news-body { flex: 1; min-width: 0; }
+.news-exp { flex: none; width: 40px; height: 40px; margin: -4px -6px 0 0; border: 0; background: none; border-radius: 10px; cursor: pointer; display: grid; place-items: center; color: var(--muted); }
+.news-exp:hover { background: var(--surface-2); }
+.news-exp svg { width: 20px; height: 20px; transition: transform .2s; }
+.news-exp[aria-expanded="true"] svg { transform: rotate(180deg); }
+.news-more { display: none; margin-top: 8px; }
+.news-item.open .news-more { display: block; }
+.news-item.open .news-snip { display: none; }
+.news-full { color: var(--text); font-size: .93rem; line-height: 1.55; margin: 0 0 10px; }
+.news-big { display: block; width: 100%; max-width: 520px; max-height: 280px; object-fit: cover; border-radius: 10px; margin: 0 0 10px; background: var(--surface-2); }
+.news-item.open .news-thumb { display: none; }
 .news-item:last-child { border-bottom: 0; }
 .news-item a.title { color: var(--text); font-weight: 600; line-height: 1.35; display: block; }
 .news-item a.title:hover { color: var(--accent); text-decoration: none; }
@@ -251,7 +304,7 @@ aside.drawer.show { transform: none; visibility: visible; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; opacity: 0; transition: all .2s; z-index: 60; pointer-events: none; font-size: .92rem; }
 .toast.show { opacity: 1; transform: translateX(-50%); }
-footer { color: var(--muted); font-size: .8rem; text-align: center; padding: 24px 20px 40px; }
+footer { color: var(--muted); font-size: .8rem; text-align: center; padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); }
 
 @media (hover: hover) { .card-head:hover { background: color-mix(in srgb, var(--surface-2) 50%, transparent); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
@@ -284,7 +337,7 @@ footer { color: var(--muted); font-size: .8rem; text-align: center; padding: 24p
   <nav class="chips" id="filters" aria-label="Filter by tour"></nav>
 
   <section class="block" aria-labelledby="hLive">
-    <div class="sec-head"><h2 id="hLive">Live &amp; latest</h2><span class="sub" id="liveSub"></span></div>
+    <div class="sec-head"><h2 id="hLive">Live &amp; latest</h2><span class="sub" id="liveSub"></span><span class="right" id="liveTools"></span></div>
     <div class="grid two" id="live"></div>
   </section>
 
@@ -594,7 +647,7 @@ function parseFeedXml(txt) {
     return {
       title: stripHtml(get('title')),
       link: safeUrl(link),
-      desc: stripHtml(get('description') || get('summary') || get('content')).slice(0, 300),
+      desc: [get('description'), get('summary'), get('content'), get('content:encoded')].map(stripHtml).sort((a, b) => b.length - a.length)[0].slice(0, 700),
       date: date ? new Date(date) : null,
       img: safeUrl(img),
     };
@@ -612,7 +665,7 @@ function parseRss2Json(txt) {
   const j = JSON.parse(txt);
   if (j.status && j.status !== 'ok') return [];
   return (j.items || []).map(i => ({
-    title: stripHtml(i.title), link: safeUrl(i.link), desc: stripHtml(i.description).slice(0, 300),
+    title: stripHtml(i.title), link: safeUrl(i.link), desc: stripHtml(i.content && i.content.length > (i.description || '').length ? i.content : i.description).slice(0, 700),
     date: i.pubDate ? new Date(i.pubDate.replace(' ', 'T') + 'Z') : null, img: safeUrl(i.thumbnail || i.enclosure?.link || ''),
   })).filter(i => i.title && i.link).map(cleanGoogleNews);
 }
@@ -638,7 +691,7 @@ function parseEspnNews(j) {
   return (j.articles || j.headlines || []).map(a => ({
     title: a.headline || a.title || '',
     link: safeUrl(a.links?.web?.href || a.link || ''),
-    desc: stripHtml(a.description || '').slice(0, 300),
+    desc: stripHtml(a.description || '').slice(0, 700),
     date: a.published ? new Date(a.published) : (a.lastModified ? new Date(a.lastModified) : null),
     img: safeUrl(a.images?.[0]?.url || ''),
   })).filter(i => i.title && i.link);
@@ -661,6 +714,33 @@ function parseScoreboard(j, tour) {
   return { events, calendar };
 }
 
+/* Hole-by-hole: ESPN nests each round's holes as linescores (period = hole, value = strokes, scoreType = to par) */
+function parseHoles(arr) {
+  if (!Array.isArray(arr) || !arr.length) return null;
+  const h = Array(18).fill(null);
+  arr.forEach((x, i) => {
+    if (!x || typeof x !== 'object') return;
+    const n = +(x.period ?? x.hole ?? x.number ?? (i + 1));
+    const st = x.value ?? x.strokes ?? x.score;
+    if (!(n >= 1 && n <= 18) || st == null || !(+st > 0)) return;
+    const par = x.par != null ? +x.par : null;
+    let rel = parToNum(x.scoreType?.displayValue ?? x.result ?? x.toPar ?? null);
+    if (rel == null && par != null) rel = Math.round(+st) - par;
+    h[n - 1] = { s: Math.round(+st), r: rel, par };
+  });
+  return h.some(Boolean) ? h : null;
+}
+function coursePars(players) {
+  const pars = Array(18).fill(null);
+  for (let i = 0; i < 18; i++) {
+    const votes = {};
+    players.forEach(p => (p.holes || []).forEach(rd => { const x = rd && rd[i]; if (!x) return; const par = x.par ?? (x.r != null ? x.s - x.r : null); if (par >= 3 && par <= 6) votes[par] = (votes[par] || 0) + 1; }));
+    const best = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
+    if (best) pars[i] = +best[0];
+  }
+  return pars;
+}
+
 function parseEvent(ev, tour) {
   const comp = ev.competitions?.[0] || {};
   const st = ev.status?.type || comp.status?.type || {};
@@ -672,6 +752,8 @@ function parseEvent(ev, tour) {
     const lines = (c.linescores || []).filter(l => l && (l.value != null || l.displayValue));
     const rounds = lines.map(l => (l.value != null && l.value > 0) ? Math.round(l.value) : '');
     const cur = lines.length ? lines[lines.length - 1] : null;
+    const holes = lines.map(l => parseHoles(l.linescores));
+    const curHoles = holes.length ? holes[holes.length - 1] : null;
     let thru = c.status?.thru;
     if (thru === 18) thru = 'F';
     if ((thru == null || thru === 0) && c.status?.displayValue) thru = c.status.displayValue;
@@ -684,7 +766,11 @@ function parseEvent(ev, tour) {
       country: c.athlete?.flag?.alt || '',
       raw: scoreRaw,
       toPar: parToNum(scoreRaw),
-      today: cur && cur.displayValue && /^[+-]?\d+$|^E$/i.test(cur.displayValue) ? parToNum(cur.displayValue) : null,
+      today: curHoles && curHoles.some(x => x && x.r != null) ? curHoles.reduce((t, x) => t + (x && x.r != null ? x.r : 0), 0)
+        : (cur && cur.displayValue && /^[+-]?\d+$|^E$/i.test(cur.displayValue) ? parToNum(cur.displayValue) : null),
+      id: String(c.id ?? c.athlete?.id ?? idx),
+      athleteId: String(c.athlete?.id ?? c.id ?? ''),
+      holes,
       thru: thru ?? '',
       rounds,
       cut: /cut|wd|dq|mdf/i.test(c.status?.type?.name || c.status?.type?.description || ''),
@@ -712,7 +798,7 @@ function parseEvent(ev, tour) {
     state: st.state || 'pre', detail: st.detail || st.shortDetail || st.description || '',
     round: ev.status?.period || comp.status?.period || null,
     venue: venue.fullName || venue.name || '', location,
-    link: espnLink, links, players, major: isMajor(name), team: TEAM_EVENTS.test(name),
+    link: espnLink, links, players, pars: coursePars(players), major: isMajor(name), team: TEAM_EVENTS.test(name),
     defending: ev.defendingChampion?.athlete?.displayName || ev.defendingChampion?.displayName || '',
   };
 }
@@ -778,10 +864,11 @@ function matchNews(name, venue, items, max = 6) {
  * ------------------------------------------------------------------ */
 const state = {
   events: [], calendar: [], news: [], newsErrors: [], tourErrors: [],
-  open: new Set(), showAllNews: false, loading: true, lastUpdate: null,
+  open: new Set(), openPlayers: new Set(), openNews: new Set(), articles: {}, cardRound: {}, cards: {}, showAllNews: false, loading: true, lastUpdate: null,
 };
 
 async function loadTours() {
+  state.cards = {};
   const tours = S.tours.filter(t => t.enabled);
   const results = await Promise.all(tours.map(async t => {
     try {
@@ -838,6 +925,7 @@ async function loadNews() {
     seenL.add(l); seenT.add(t); merged.push(i);
   });
   state.news = merged; state.newsErrors = errs;
+  setTimeout(probePreviews, 1500);
 }
 
 let busy = false;
@@ -900,13 +988,83 @@ function newsListHtml(items, cls = 'small-news') {
   return `<ul class="news-list ${cls}">${items.map(i => `<li class="news-item"><div><a class="title" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a><div class="news-meta">${esc(i.source)}${i.date ? ' · ' + esc(timeAgo(i.date)) : ''}</div></div></li>`).join('')}</ul>`;
 }
 
-function lbRows(ev, rows) {
+const PL_CHEV = '<svg class="pl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const evKey = ev => ev.tourId + ':' + ev.id;
+const plKey = (ev, p) => evKey(ev) + '|' + p.id;
+
+function lbRows(ev, rows, cardOpen) {
   const ps = rows ? ev.players.slice(0, rows) : ev.players;
   const maxR = Math.max(0, ...ev.players.map(p => p.rounds.length));
   const rHead = Array.from({ length: maxR }, (_, i) => `<th class="num rounds">R${i + 1}</th>`).join('');
-  return `<table class="lb"><thead><tr><th class="pos">Pos</th><th class="player">Player</th><th class="num">To par</th><th class="num">Today</th><th class="num">Thru</th>${rHead}</tr></thead><tbody>${
-    ps.map(p => `<tr><td class="pos">${esc(p.pos)}</td><td class="player">${p.flag ? `<img class="flag" src="${esc(p.flag)}" alt="${esc(p.country)}" loading="lazy">` : ''}${esc(p.name)}</td><td class="num topar ${parClass(p.toPar)}">${fmtPar(p.toPar, p.raw)}</td><td class="num ${parClass(p.today)}">${p.today == null ? '–' : fmtPar(p.today)}</td><td class="num">${esc(p.thru)}</td>${Array.from({ length: maxR }, (_, i) => `<td class="num rounds">${esc(p.rounds[i] ?? '')}</td>`).join('')}</tr>`).join('')
-  }</tbody></table>`;
+  const cols = 5 + maxR;
+  const body = ps.map(p => {
+    const k = plKey(ev, p), open = state.openPlayers.has(k);
+    const row = `<tr class="pl${open ? ' open' : ''}" data-player="${esc(k)}"><td class="pos">${esc(p.pos)}</td><td class="player"><button class="pl-btn" type="button" data-player="${esc(k)}" aria-expanded="${open}" aria-label="${esc(p.name)}: ${open ? 'hide' : 'show'} scorecard">${PL_CHEV}${p.flag ? `<img class="flag" src="${esc(p.flag)}" alt="" loading="lazy">` : ''}<span>${esc(p.name)}</span></button></td><td class="num topar ${parClass(p.toPar)}">${fmtPar(p.toPar, p.raw)}</td><td class="num ${parClass(p.today)}">${p.today == null ? '–' : fmtPar(p.today)}</td><td class="num">${esc(p.thru)}</td>${Array.from({ length: maxR }, (_, i) => `<td class="num rounds">${esc(p.rounds[i] ?? '')}</td>`).join('')}</tr>`;
+    return open ? row + `<tr class="sc-row"><td class="sc-cell" colspan="${cols}">${scorecardHtml(ev, p)}</td></tr>` : row;
+  }).join('');
+  const anyOpen = ev.players.some(p => state.openPlayers.has(plKey(ev, p)));
+  const tools = `<div class="lb-tools"><span>Tap a player for their scorecard</span>${anyOpen ? '<button class="collapse-btn" type="button" data-collapse-all>Collapse all</button>' : ''}</div>`;
+  return `${tools}<table class="lb"><thead><tr><th class="pos">Pos</th><th class="player">Player</th><th class="num">To par</th><th class="num">Today</th><th class="num">Thru</th>${rHead}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function holesFor(ev, p) {
+  const fetched = state.cards[plKey(ev, p)];
+  const own = (p.holes || []).some(Boolean) ? p.holes : null;
+  return own || (fetched && fetched.holes) || null;
+}
+function scoreClass(x) {
+  if (!x || x.r == null) return '';
+  return x.r <= -2 ? 's-eagle' : x.r === -1 ? 's-birdie' : x.r === 0 ? 's-par' : x.r === 1 ? 's-bogey' : 's-double';
+}
+function scorecardHtml(ev, p) {
+  const k = plKey(ev, p);
+  const rounds = holesFor(ev, p);
+  if (!rounds) {
+    const f = state.cards[k];
+    if (!f) { loadPlayerCard(ev, p); return '<div class="sc-box"><div class="sc-msg">Loading scorecard…</div></div>'; }
+    if (f.loading) return '<div class="sc-box"><div class="sc-msg">Loading scorecard…</div></div>';
+    return `<div class="sc-box"><div class="sc-msg">Hole-by-hole scores aren't available for this player yet. <a href="${esc(ev.link)}" target="_blank" rel="noopener noreferrer">See the scorecard on ESPN ↗</a></div></div>`;
+  }
+  const played = rounds.map((r, i) => r && r.some(Boolean) ? i : -1).filter(i => i >= 0);
+  if (!played.length) return '<div class="sc-box"><div class="sc-msg">No holes played yet in this round.</div></div>';
+  let ri = state.cardRound[k];
+  if (ri == null || !played.includes(ri)) ri = played[played.length - 1];
+  const holes = rounds[ri];
+  const pars = ev.pars && ev.pars.some(Boolean) ? ev.pars : coursePars([{ holes: rounds }]);
+  const parOf = i => (holes[i] && holes[i].par) ?? pars[i];
+  const sum = (a, b, f) => { let t = 0, any = false; for (let i = a; i < b; i++) { const v = f(i); if (v != null) { t += v; any = true; } } return any ? t : ''; };
+  const half = (a, label, extra) => {
+    const idx = Array.from({ length: 9 }, (_, i) => a + i);
+    const out = sum(a, a + 9, i => holes[i]?.s ?? null), parT = sum(a, a + 9, parOf);
+    const tot = sum(0, 18, i => holes[i]?.s ?? null), parTot = sum(0, 18, parOf);
+    return `<table class="sc"><thead><tr class="hole"><th scope="row">Hole</th>${idx.map(i => `<td>${i + 1}</td>`).join('')}<td class="tot">${label}</td>${extra ? '<td class="tot">Tot</td>' : ''}</tr></thead><tbody>
+      <tr class="par"><th scope="row">Par</th>${idx.map(i => `<td>${parOf(i) ?? ''}</td>`).join('')}<td class="tot">${parT}</td>${extra ? `<td class="tot">${parTot}</td>` : ''}</tr>
+      <tr><th scope="row">R${ri + 1}</th>${idx.map(i => { const x = holes[i]; return `<td class="${scoreClass(x)}">${x ? `<span class="mk">${x.s}</span>` : ''}</td>`; }).join('')}<td class="tot">${out}</td>${extra ? `<td class="tot">${tot}</td>` : ''}</tr>
+    </tbody></table>`;
+  };
+  const relTot = holes.reduce((t, x) => t + (x && x.r != null ? x.r : 0), 0);
+  const thru = holes.filter(Boolean).length;
+  const roundBtns = played.length > 1 ? `<div class="sc-rounds" role="group" aria-label="Round">${played.map(i => `<button type="button" data-sc-round="${esc(k)}" data-ri="${i}" aria-pressed="${i === ri}">R${i + 1}</button>`).join('')}</div>` : '';
+  return `<div class="sc-box">
+    <div class="sc-top"><strong>Round ${ri + 1}</strong><span class="${parClass(relTot)}">${fmtPar(relTot)}</span><span>· ${thru === 18 ? 'Finished' : `Thru ${thru}`}</span>${roundBtns}</div>
+    ${half(0, 'Out', false)}${half(9, 'In', true)}
+    <div class="sc-legend"><span class="s-eagle"><span class="mk"></span>Eagle or better</span><span class="s-birdie"><span class="mk"></span>Birdie</span><span class="s-bogey"><span class="mk"></span>Bogey</span><span class="s-double"><span class="mk"></span>Double bogey or worse</span></div>
+  </div>`;
+}
+
+/* Fallback when the scoreboard has no hole data: ESPN's per-player summary */
+async function loadPlayerCard(ev, p) {
+  const k = plKey(ev, p);
+  if (state.cards[k]) return;
+  state.cards[k] = { loading: true };
+  try {
+    if (DEMO || !p.athleteId) throw new Error('none');
+    const url = `https://site.web.api.espn.com/apis/site/v2/sports/golf/${encodeURIComponent(ev.tourId)}/leaderboard/${encodeURIComponent(ev.id)}/playersummary?player=${encodeURIComponent(p.athleteId)}`;
+    const j = await getJSON(url);
+    const rounds = (j.rounds || j.player?.rounds || j.linescores || []).map(r => parseHoles(r.linescores || r.holes));
+    state.cards[k] = rounds.some(Boolean) ? { holes: rounds } : { error: true };
+  } catch { state.cards[k] = { error: true }; }
+  renderLive();
 }
 
 function liveCard(ev) {
@@ -924,7 +1082,7 @@ function liveCard(ev) {
       <div class="ev-sub">${esc(sub)}</div>
       <p class="summary">${esc(summary(ev))}</p>
     </div>
-    ${ev.players.length ? `<div class="lb-wrap">${lbRows(ev, open ? 0 : rows)}</div>` : '<p class="empty">Leaderboard not available yet.</p>'}
+    ${ev.players.length ? `<div class="lb-wrap">${lbRows(ev, open ? 0 : rows, open)}</div>` : '<p class="empty">Leaderboard not available yet.</p>'}
     ${!open && more ? `<div class="more-row"><button class="text-btn" type="button" data-toggle="${esc(key)}">Show full field (${ev.players.length})</button></div>` : ''}
     <div class="details">
       <h3>News about this event</h3>
@@ -968,6 +1126,7 @@ function renderLive() {
   list.sort((a, b) => (a.state === 'in' ? 0 : 1) - (b.state === 'in' ? 0 : 1) || (b.major - a.major) || (a.start - b.start));
   const liveN = list.filter(e => e.state === 'in').length;
   $('#liveSub').textContent = liveN ? `${liveN} in play` : '';
+  $('#liveTools').innerHTML = (state.openPlayers.size || [...state.open].some(k => k.startsWith('ev:'))) ? '<button class="collapse-btn" type="button" data-collapse-all="section">Collapse all</button>' : '';
   if (!list.length) {
     const next = upcomingList()[0];
     el.innerHTML = `<div class="card empty" style="grid-column:1/-1"><strong>No events in play right now.</strong>${next ? `<br>Next up: ${esc(next.name)} (${esc(next.tourName)}), ${esc(countdown(next.start).toLowerCase())}.` : ''}</div>`;
@@ -992,6 +1151,86 @@ function renderUpcoming() {
   el.innerHTML = list.length ? list.map(upcomingCard).join('') : `<div class="card empty" style="grid-column:1/-1">Nothing scheduled in the next ${+S.comingUpDays || 14} days for this filter. See the calendar below for later events.</div>`;
 }
 
+/* Feeds often carry only a one-line summary, so on expand we read the story page (through the relays) for a short excerpt */
+const PREVIEW_KEY = 'golfdash.preview.v1';
+let PREVIEW = {};
+try { PREVIEW = JSON.parse(localStorage.getItem(PREVIEW_KEY)) || {}; } catch {}
+function setPreview(source, ok) { PREVIEW[source] = { ok, t: Date.now() }; try { localStorage.setItem(PREVIEW_KEY, JSON.stringify(PREVIEW)); } catch {} }
+const previewOk = source => !!PREVIEW[source]?.ok && Date.now() - PREVIEW[source].t < 3 * DAY;
+const LONG_DESC = 160; // the collapsed view shows about two lines
+function hasMore(i) { return (i.desc && i.desc.length > LONG_DESC) || previewOk(i.source); }
+
+async function loadArticle(item, nk) {
+  if (state.articles[nk]) return;
+  state.articles[nk] = { loading: true };
+  try {
+    const r = await extractArticle(item);
+    state.articles[nk] = r;
+    if (r.paras) setPreview(item.source, true);
+  } catch { state.articles[nk] = { error: true }; }
+  renderNews();
+}
+
+/* Once a day per source, try one story in the background to learn whether its pages can be previewed */
+async function probePreviews() {
+  if (DEMO) return;
+  const bySource = {};
+  state.news.forEach(i => { if (!bySource[i.source] && !/news\.google\./.test(i.link)) bySource[i.source] = i; });
+  const todo = Object.values(bySource).filter(i => !PREVIEW[i.source] || Date.now() - PREVIEW[i.source].t > DAY);
+  if (!todo.length) return;
+  await Promise.all(todo.map(async i => {
+    const nk = i.link + '#' + i.title;
+    try { const r = await extractArticle(i); setPreview(i.source, !!r.paras); if (r.paras) state.articles[nk] = r; }
+    catch { setPreview(i.source, false); }
+  }));
+  renderNews();
+}
+
+async function extractArticle(item) {
+  {
+    if (DEMO) throw new Error('demo');
+    if (/news\.google\./.test(item.link)) throw new Error('redirect link');
+    let html = '';
+    for (const r of orderedRelays('raw')) {
+      try { const t = await fetchText(relayUrl(r, item.link), 10000); if (t && t.length > 500 && /<html|<p[\s>]/i.test(t)) { html = t; lastGoodRelay = r.id; break; } } catch {}
+    }
+    if (!html) { try { html = await fetchText(item.link, 8000); } catch {} }
+    if (!html) throw new Error('unreachable');
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const meta = n => doc.querySelector(`meta[property="${n}"], meta[name="${n}"]`)?.getAttribute('content') || '';
+    const lead = stripHtml(meta('og:description') || meta('description') || meta('twitter:description'));
+    const root = doc.querySelector('article') || doc.querySelector('[itemprop="articleBody"]') || doc.querySelector('main') || doc.body;
+    const junk = /cookie|subscribe|sign up|newsletter|advert|copyright|©|all rights reserved|javascript|download the app|follow us|related:|read more:/i;
+    const paras = [...root.querySelectorAll('p')].map(x => x.textContent.replace(/\s+/g, ' ').trim()).filter(t => t.length > 60 && !junk.test(t));
+    const norm = x => x.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const out = []; let len = 0;
+    for (const t of [lead, ...paras]) {
+      if (!t) continue;
+      const nt = norm(t), clip = x => x.length > 400 ? x.slice(0, 400).replace(/\s\S*$/, '') + '…' : x;
+      const dup = out.findIndex(o => { const no = norm(o); return no.includes(nt.slice(0, 30)) || nt.includes(no.slice(0, 30)); });
+      if (dup >= 0) { if (nt.length > norm(out[dup]).length) out[dup] = clip(t); continue; }
+      out.push(clip(t));
+      len += t.length;
+      if (len > 800 || out.length >= 4) break;
+    }
+    const img = safeUrl(meta('og:image'));
+    return out.length ? { paras: out, img } : { error: true, img };
+  }
+}
+
+function newsDetailHtml(i, nk) {
+  const a = state.articles[nk] || {};
+  const img = i.img || a.img;
+  const imgHtml = img ? `<img class="news-big" src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
+  if (a.loading) return `${imgHtml}${i.desc ? `<p class="news-full">${esc(i.desc)}</p>` : ''}<p class="news-meta" style="margin:0 0 10px">Loading more from ${esc(i.source)}…</p>`;
+  if (a.paras) {
+    const n = x => x.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const paras = i.desc && !a.paras.some(t => n(t).includes(n(i.desc).slice(0, 30))) ? [i.desc, ...a.paras] : a.paras;
+    return imgHtml + paras.map(t => `<p class="news-full">${esc(t)}</p>`).join('');
+  }
+  return `${imgHtml}${i.desc ? `<p class="news-full">${esc(i.desc)}</p>` : ''}`;
+}
+
 function renderNews() {
   const el = $('#news');
   if (state.loading) { el.innerHTML = Array.from({ length: 5 }, () => '<li class="news-item"><div class="skel" style="height:44px;width:100%"></div></li>').join(''); return; }
@@ -999,11 +1238,26 @@ function renderNews() {
   const items = state.showAllNews ? state.news.slice(0, 100) : state.news.slice(0, n);
   const srcCount = S.news.filter(s => s.enabled).length;
   $('#newsSub').textContent = `${srcCount} source${srcCount === 1 ? '' : 's'}`;
-  el.innerHTML = items.length ? items.map(i => `<li class="news-item">
+  el.innerHTML = items.length ? items.map(i => {
+    const nk = i.link + '#' + i.title;
+    const open = state.openNews.has(nk);
+    const when = i.date ? fmtDate(i.date, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+    const related = state.events.concat(state.calendar).find(e => matchNews(e.name, e.venue, [i], 1).length);
+    const art = state.articles[nk];
+    const more = art?.paras ? true : art?.error ? !!(i.desc && i.desc.length > LONG_DESC) : hasMore(i);
+    return `<li class="news-item${open && more ? ' open' : ''}" ${more ? `data-news="${esc(nk)}"` : `data-open-link="${esc(i.link)}"`}>
       ${i.img ? `<img class="news-thumb" src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
-      <div><a class="title" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a>
+      <div class="news-body"><a class="title" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a>
       <div class="news-meta">${esc(i.source)}${i.date ? ' · ' + esc(timeAgo(i.date)) : ''}</div>
-      ${i.desc ? `<div class="news-snip">${esc(i.desc)}</div>` : ''}</div></li>`).join('')
+      ${i.desc ? `<div class="news-snip">${esc(i.desc)}</div>` : ''}
+      <div class="news-more">
+        ${open ? newsDetailHtml(i, nk) : ''}
+        <div class="news-meta" style="margin-bottom:10px">${esc(i.source)}${when ? ' · ' + esc(when) : ''}${related ? ' · About: ' + esc(related.name) : ''}</div>
+        <a class="link-btn" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">Read the full story on ${esc(i.source)} ↗</a>
+      </div></div>
+      ${more ? `<button class="news-exp" type="button" data-news="${esc(nk)}" aria-expanded="${open}" aria-label="${open ? 'Show less' : 'Show more'} about ${esc(i.title)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` : ''}
+    </li>`;
+  }).join('')
     : '<li class="empty">No news loaded. Check your news sources in Settings.</li>';
   $('#newsMore').innerHTML = state.news.length > n ? `<button class="text-btn" type="button" id="btnMoreNews">${state.showAllNews ? 'Show fewer' : 'Show more stories'}</button>` : '';
 }
@@ -1295,6 +1549,38 @@ $('#settingsBody').addEventListener('submit', e => {
  * Main page events
  * ------------------------------------------------------------------ */
 document.addEventListener('click', e => {
+  const ol = e.target.closest('[data-open-link]');
+  if (ol && !e.target.closest('a')) { window.open(ol.dataset.openLink, '_blank', 'noopener'); return; }
+  const nw = e.target.closest('[data-news]');
+  if (nw && !e.target.closest('a')) {
+    const k = nw.dataset.news;
+    if (state.openNews.has(k)) state.openNews.delete(k);
+    else { state.openNews.add(k); const item = state.news.find(n => n.link + '#' + n.title === k); if (item) loadArticle(item, k); }
+    renderNews();
+    const b = document.querySelector(`.news-exp[data-news="${CSS.escape(k)}"]`);
+    if (b && e.target.closest('.news-exp')) b.focus({ preventScroll: true });
+    return;
+  }
+  const pl = e.target.closest('[data-player]');
+  if (pl && !e.target.closest('a')) {
+    const k = pl.dataset.player;
+    state.openPlayers.has(k) ? state.openPlayers.delete(k) : state.openPlayers.add(k);
+    renderLive();
+    const b = document.querySelector(`.pl-btn[data-player="${CSS.escape(k)}"]`);
+    if (b && e.target.closest('.pl-btn')) b.focus({ preventScroll: true });
+    return;
+  }
+  const scr = e.target.closest('[data-sc-round]');
+  if (scr) { state.cardRound[scr.dataset.scRound] = +scr.dataset.ri; renderLive(); return; }
+  const ca = e.target.closest('[data-collapse-all]');
+  if (ca) {
+    const card = ca.closest('.card');
+    state.openPlayers.clear();
+    if (ca.dataset.collapseAll === 'section') [...state.open].filter(k => k.startsWith('ev:')).forEach(k => state.open.delete(k));
+    renderLive();
+    (card || $('#hLive')).scrollIntoView({ block: 'nearest' });
+    return;
+  }
   const t = e.target.closest('[data-toggle]');
   if (t && !e.target.closest('a')) {
     const k = t.dataset.toggle;
@@ -1336,9 +1622,18 @@ const DEMO = /[?&]demo\b/.test(location.search);
 function demoData() {
   const d = n => new Date(Date.now() + n * DAY);
   const names = ['Alex Morgan', 'Sam Okafor', 'Jamie Lindqvist', 'Chris Tanaka', 'Robin Alvarez', 'Taylor Brooks', 'Jordan Meyer', 'Casey Novak', 'Riley Chen', 'Drew Patel', 'Morgan Ellis', 'Quinn Harper', 'Avery Rossi', 'Parker Moreau'];
-  const mk = (base) => names.map((n, i) => { const tp = base + Math.floor(i * 0.9); return { order: i + 1, pos: '', name: n, flag: '', country: '', raw: String(tp), toPar: tp, today: -3 + (i % 5), thru: i < 4 ? 14 - i : 'F', rounds: [68 + (i % 4), 70 - (i % 3), 69 + (i % 2)], cut: false }; });
-  const ev1 = { id: 'd1', tourId: 'pga', tourName: 'PGA Tour', tourShort: 'PGA', group: 'men', name: 'Coastal Pines Championship', start: d(-2), end: d(1), state: 'in', detail: 'Round 3 - In Progress', venue: 'Coastal Pines Golf Club', location: 'Monterey, CA', link: 'https://www.espn.com/golf/', players: mk(-14), major: false, team: false, defending: '' };
-  const ev2 = { id: 'd2', tourId: 'lpga', tourName: 'LPGA Tour', tourShort: 'LPGA', group: 'women', name: 'Lakeside Women\'s Classic', start: d(-5), end: d(-2), state: 'post', detail: 'Final', venue: 'Lakeside Country Club', location: 'Orlando, FL', link: 'https://www.espn.com/golf/', players: mk(-18).map((p, i) => ({ ...p, thru: 'F', toPar: i === 0 ? -20 : p.toPar, raw: String(i === 0 ? -20 : p.toPar) })), major: false, team: false, defending: '' };
+  const PARS = [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 3, 5, 4, 4, 4, 3, 5, 4];
+  const REL = [0, 0, -1, 0, 1, 0, 0, -1, 0, 0, 2, 0, -1, 0, 0, 1, -2, 0, -1, 0, 0];
+  const demoHoles = (seed, upTo) => PARS.map((par, h) => { if (h >= upTo) return null; const r = REL[(seed * 7 + h * 5) % REL.length]; return { s: par + r, r, par }; });
+  const mk = (base, live) => names.map((n, i) => {
+    const tp = base + Math.floor(i * 0.9);
+    const thruN = live && i < 4 ? 14 - i : 18;
+    const holes = [demoHoles(i + 1, 18), demoHoles(i + 2, 18), demoHoles(i + 3, thruN)];
+    const today = holes[2].reduce((t, x) => t + (x ? x.r : 0), 0);
+    return { order: i + 1, pos: '', id: 'p' + i, athleteId: '', name: n, flag: '', country: '', raw: String(tp), toPar: tp, today, thru: thruN === 18 ? 'F' : thruN, rounds: holes.map(h => h.reduce((t, x) => t + (x ? x.s : 0), 0)), holes, cut: false };
+  });
+  const ev1 = { id: 'd1', tourId: 'pga', tourName: 'PGA Tour', tourShort: 'PGA', group: 'men', name: 'Coastal Pines Championship', start: d(-2), end: d(1), state: 'in', detail: 'Round 3 - In Progress', venue: 'Coastal Pines Golf Club', location: 'Monterey, CA', link: 'https://www.espn.com/golf/', players: mk(-14, true), major: false, team: false, defending: '' };
+  const ev2 = { id: 'd2', tourId: 'lpga', tourName: 'LPGA Tour', tourShort: 'LPGA', group: 'women', name: 'Lakeside Women\'s Classic', start: d(-5), end: d(-2), state: 'post', detail: 'Final', venue: 'Lakeside Country Club', location: 'Orlando, FL', link: 'https://www.espn.com/golf/', players: mk(-18, false).map((p, i) => ({ ...p, thru: 'F', toPar: i === 0 ? -20 : p.toPar, raw: String(i === 0 ? -20 : p.toPar) })), major: false, team: false, defending: '' };
   [ev1, ev2].forEach(ev => { let r = 0; ev.players.forEach((p, i, a) => { if (i === 0 || p.toPar !== a[i - 1].toPar) r = i + 1; p._r = r; }); ev.players.forEach(p => p.pos = (ev.players.filter(q => q._r === p._r).length > 1 ? 'T' : '') + p._r); });
   const cal = [
     { id: 'd1', name: ev1.name, start: ev1.start, end: ev1.end, tourId: 'pga', tourName: 'PGA Tour', tourShort: 'PGA', group: 'men', link: ev1.link },
@@ -1354,7 +1649,7 @@ function demoData() {
     ['Lakeside Women\'s Classic: Okafor closes with 65 to win by two', 'The Guardian Golf', -2.2],
     ['Equipment: the new drivers players are testing this season', 'Golf Digest', -1.1],
     ['Desert Springs Invitational field confirmed as stars commit', 'Golfweek', -1.6],
-  ].map(([title, source, off]) => ({ title, source, link: 'https://example.com/', desc: 'Sample story text for demo mode. Real headlines come from your news sources.', date: d(off), img: '' }));
+  ].map(([title, source, off], i) => ({ title, source, link: 'https://example.com/', desc: i < 3 ? 'Sample story text for demo mode. This one has a longer summary, so it can be expanded to read more. Real headlines and summaries come from your news sources, and stories only offer more when the publisher provides it.' : 'Sample story text for demo mode. Real headlines come from your news sources.', date: d(off), img: '' }));
   state.events = [ev1, ev2]; state.calendar = cal; state.news = news; state.loading = false; state.lastUpdate = new Date();
 }
 
