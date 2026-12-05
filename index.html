@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Golf Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231f8a5b'/%3E%3Cpath d='M26 14v36' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M28 15l16 6-16 6z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #f5f6f4;
+  --surface: #ffffff;
+  --surface-2: #f0f2ef;
+  --border: #e2e5e0;
+  --text: #1b2420;
+  --muted: #5f6b65;
+  --accent: #1f8a5b;
+  --accent-soft: #e3f3ea;
+  --under: #c0392b;
+  --live: #d6336c;
+  --warn: #b26a00;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 2px 8px rgba(0,0,0,.04);
+  --radius: 14px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #0f1412;
+  --surface: #171e1b;
+  --surface-2: #1f2824;
+  --border: #2a3530;
+  --text: #e7ece9;
+  --muted: #9aa8a1;
+  --accent: #3dbb83;
+  --accent-soft: #1b3328;
+  --under: #ff7b6e;
+  --live: #ff6b9a;
+  --warn: #f0b04a;
+  --shadow: none;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Top bar */
+header.top {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.top-inner { max-width: 1240px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; letter-spacing: -.01em; }
+.brand-dot { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; }
+.brand { white-space: nowrap; min-width: 0; }
+.updated { color: var(--muted); font-size: .85rem; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-actions { display: flex; gap: 8px; flex: none; }
+@media (max-width: 600px) {
+  .top-inner { flex-wrap: wrap; row-gap: 2px; padding: 8px 14px; }
+  .top-actions { margin-left: auto; }
+  .updated { order: 3; width: 100%; margin-left: 0; font-size: .78rem; }
+  main { padding: 12px 14px 56px; }
+}
+.icon-btn {
+  min-width: 44px; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  cursor: pointer; font-size: .9rem;
+}
+.icon-btn:hover { background: var(--surface-2); }
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn .lbl { display: none; }
+@media (min-width: 720px) { .icon-btn .lbl { display: inline; } }
+.spin svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+main { max-width: 1240px; margin: 0 auto; padding: 16px 20px 64px; }
+.banner { background: var(--accent-soft); border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; margin-bottom: 16px; font-size: .92rem; }
+.banner.warn { background: color-mix(in srgb, var(--warn) 14%, var(--surface)); }
+
+/* Filter chips */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface); cursor: pointer; font-size: .92rem; white-space: nowrap;
+}
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Sections */
+section.block { margin-top: 24px; }
+.sec-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.sec-head h2 { margin: 0; font-size: 1.3rem; letter-spacing: -.01em; }
+.sec-head .sub { color: var(--muted); font-size: .9rem; }
+.sec-head .right { margin-left: auto; }
+.grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .grid.two, .grid.three { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .grid.three { grid-template-columns: repeat(3, 1fr); } }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.card-head {
+  width: 100%; text-align: left; background: none; border: 0; padding: 16px 16px 12px; cursor: pointer;
+  display: block; min-height: 44px;
+}
+.card-head:hover .ev-name { color: var(--accent); }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.badge { font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
+.badge.tour { background: var(--accent-soft); color: var(--accent); }
+.badge.major { background: #f6e7b0; color: #6b5200; }
+:root[data-theme="dark"] .badge.major { background: #4a3f12; color: #f3d77a; }
+.badge.live { background: var(--live); color: #fff; display: inline-flex; align-items: center; gap: 5px; }
+.badge.live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+.ev-name { font-size: 1.1rem; font-weight: 700; line-height: 1.3; margin: 0; }
+.ev-sub { color: var(--muted); font-size: .88rem; margin-top: 2px; }
+.summary { margin: 8px 0 0; font-size: .95rem; }
+.chev { float: right; width: 22px; height: 22px; color: var(--muted); transition: transform .2s; margin-left: 8px; }
+[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+/* Leaderboard table */
+.lb { width: 100%; border-collapse: collapse; font-size: .93rem; font-variant-numeric: tabular-nums; }
+.lb th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.lb td { padding: 7px 8px; border-bottom: 1px solid var(--border); }
+.lb tr:last-child td { border-bottom: 0; }
+.lb .num { text-align: right; white-space: nowrap; }
+.lb .pos { width: 3.2em; color: var(--muted); }
+.lb .player { width: 100%; }
+.lb .topar { font-weight: 700; font-size: 1rem; }
+.lb .rounds { display: none; }
+.card.open .lb .rounds { display: table-cell; }
+@media (max-width: 480px) { .card.open .lb .rounds { display: none; } }
+.under { color: var(--under); }
+.even { color: var(--text); }
+.over { color: var(--muted); }
+.flag { width: 18px; height: 12px; object-fit: cover; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
+.lb-wrap { padding: 0 8px 8px; }
+.card.open .lb-wrap { max-height: 70vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+
+.details { display: none; padding: 4px 16px 16px; border-top: 1px solid var(--border); }
+.card.open .details { display: block; }
+.details h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 6px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; }
+.link-btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); font-size: .9rem; color: var(--text); }
+.link-btn:hover { text-decoration: none; border-color: var(--accent); }
+.more-row { padding: 6px 16px 14px; }
+.text-btn { background: none; border: 0; color: var(--accent); font-weight: 600; cursor: pointer; padding: 10px 0; min-height: 44px; }
+
+/* News */
+.news-list { list-style: none; margin: 0; padding: 0; }
+.news-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.news-item:last-child { border-bottom: 0; }
+.news-item a.title { color: var(--text); font-weight: 600; line-height: 1.35; display: block; }
+.news-item a.title:hover { color: var(--accent); text-decoration: none; }
+.news-meta { color: var(--muted); font-size: .8rem; margin-top: 3px; }
+.news-snip { color: var(--muted); font-size: .88rem; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.news-thumb { flex: none; width: 88px; height: 64px; border-radius: 8px; object-fit: cover; background: var(--surface-2); }
+.news-card { padding: 4px 16px; }
+.small-news .news-item { padding: 8px 0; }
+.small-news .news-item a.title { font-weight: 500; font-size: .93rem; }
+
+/* Calendar */
+.cal-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; padding: 0 14px; min-height: 40px; cursor: pointer; font-size: .9rem; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.cal-month { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 14px 16px 6px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+.cal-row { display: grid; grid-template-columns: 7.5em 1fr auto; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--border); min-height: 52px; }
+.cal-row:last-child { border-bottom: 0; }
+.cal-date { color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
+.cal-name { font-weight: 600; }
+.cal-name .badge { margin-left: 6px; vertical-align: 1px; }
+.cal-status { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+.cal-status.live { color: var(--live); font-weight: 700; }
+@media (max-width: 560px) {
+  .cal-row { grid-template-columns: 1fr auto; }
+  .cal-date { grid-column: 1 / -1; margin-bottom: -8px; }
+}
+.cal-scroll { max-height: 640px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+/* Empty / skeleton */
+.empty { padding: 22px 18px; color: var(--muted); text-align: center; }
+.empty strong { color: var(--text); }
+.skel { background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 8px; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.skel-card { height: 220px; }
+.err { color: var(--warn); font-size: .85rem; }
+
+/* Settings drawer */
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.scrim.show { opacity: 1; pointer-events: auto; }
+aside.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100%); z-index: 50;
+  background: var(--bg); border-left: 1px solid var(--border); transform: translateX(100%); transition: transform .25s ease;
+  display: flex; flex-direction: column; visibility: hidden;
+}
+aside.drawer.show { transform: none; visibility: visible; }
+.drawer-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.drawer-head h2 { margin: 0; font-size: 1.15rem; }
+.drawer-head .icon-btn { margin-left: auto; }
+.drawer-body { overflow-y: auto; padding: 8px 16px 40px; -webkit-overflow-scrolling: touch; flex: 1; }
+.set-sec { margin-top: 18px; }
+.set-sec > h3 { margin: 0 0 4px; font-size: 1rem; }
+.set-sec > p.help { margin: 0 0 10px; color: var(--muted); font-size: .86rem; }
+.set-list { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.set-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); min-height: 56px; }
+.set-item:last-child { border-bottom: 0; }
+.set-item .grow { flex: 1; min-width: 0; }
+.set-item .name { font-weight: 600; font-size: .95rem; }
+.set-item .url { color: var(--muted); font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.set-item .status { font-size: .78rem; }
+.ok { color: var(--accent); }
+.bad { color: var(--warn); }
+.mini-btn { min-width: 40px; min-height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; font-size: .82rem; padding: 0 10px; }
+.mini-btn:hover { border-color: var(--accent); }
+.mini-btn:disabled { opacity: .4; cursor: default; }
+/* toggle switch */
+.switch { position: relative; flex: none; width: 50px; height: 30px; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+.switch span { position: absolute; inset: 0; background: var(--border); border-radius: 999px; transition: background .2s; }
+.switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .2s; }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::after { transform: translateX(20px); }
+.switch input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.add-form { display: grid; gap: 8px; margin-top: 10px; background: var(--surface); border: 1px dashed var(--border); border-radius: 12px; padding: 12px; }
+.add-form .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.add-form input, .add-form select, .field input, .field select {
+  min-height: 44px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); padding: 0 12px; flex: 1; min-width: 0;
+}
+.add-form input[type=url] { width: 100%; }
+.primary { min-height: 44px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; padding: 0 18px; cursor: pointer; }
+.sugg { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.sugg .chip { min-height: 36px; font-size: .85rem; }
+.sugg .chip::before { content: "+ "; color: var(--accent); font-weight: 700; }
+.field { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--border); min-height: 56px; }
+.field:last-child { border-bottom: 0; }
+.field label { flex: 1; font-size: .95rem; }
+.field input, .field select { flex: none; width: 110px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; opacity: 0; transition: all .2s; z-index: 60; pointer-events: none; font-size: .92rem; }
+.toast.show { opacity: 1; transform: translateX(-50%); }
+footer { color: var(--muted); font-size: .8rem; text-align: center; padding: 24px 20px 40px; }
+
+@media (hover: hover) { .card-head:hover { background: color-mix(in srgb, var(--surface-2) 50%, transparent); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M8 3v18" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M9 4l10 4-10 4z" fill="#fff"/></svg></span>
+      <span>Golf Dashboard</span>
+    </div>
+    <span class="updated" id="updated" aria-live="polite">Loading…</span>
+    <div class="top-actions">
+    <button class="icon-btn" id="btnRefresh" type="button" title="Refresh now" aria-label="Refresh now">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span class="lbl">Refresh</span>
+    </button>
+    <button class="icon-btn" id="btnTheme" type="button" title="Switch theme" aria-label="Switch theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="lbl" id="themeLbl">Auto</span>
+    </button>
+    <button class="icon-btn" id="btnSettings" type="button" title="Settings" aria-label="Open settings" aria-controls="drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lbl">Settings</span>
+    </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div id="banners"></div>
+  <nav class="chips" id="filters" aria-label="Filter by tour"></nav>
+
+  <section class="block" aria-labelledby="hLive">
+    <div class="sec-head"><h2 id="hLive">Live &amp; latest</h2><span class="sub" id="liveSub"></span></div>
+    <div class="grid two" id="live"></div>
+  </section>
+
+  <section class="block" aria-labelledby="hUp">
+    <div class="sec-head"><h2 id="hUp">Coming up</h2><span class="sub" id="upSub"></span></div>
+    <div class="grid three" id="upcoming"></div>
+  </section>
+
+  <section class="block" aria-labelledby="hNews">
+    <div class="sec-head"><h2 id="hNews">Top golf news</h2><span class="sub" id="newsSub"></span></div>
+    <div class="card news-card"><ul class="news-list" id="news"></ul><div class="more-row" id="newsMore"></div></div>
+  </section>
+
+  <section class="block" aria-labelledby="hCal">
+    <div class="sec-head"><h2 id="hCal">Calendar</h2><span class="sub" id="calSub"></span></div>
+    <div class="cal-controls">
+      <div class="seg" role="group" aria-label="Calendar range" id="calRange">
+        <button type="button" data-range="upcoming" aria-pressed="true">Upcoming</button>
+        <button type="button" data-range="recent" aria-pressed="false">Recent</button>
+        <button type="button" data-range="all" aria-pressed="false">Full season</button>
+      </div>
+    </div>
+    <div class="card"><div class="cal-scroll" id="calendar"></div></div>
+  </section>
+</main>
+
+<footer>
+  Scores and schedules from ESPN's public golf data. News headlines link to their publishers. Not affiliated with any tour or publisher.
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="hSettings">
+  <div class="drawer-head">
+    <h2 id="hSettings">Settings</h2>
+    <button class="icon-btn" id="btnClose" type="button" aria-label="Close settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="lbl">Done</span>
+    </button>
+  </div>
+  <div class="drawer-body" id="settingsBody"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ------------------------------------------------------------------ *
+ * Defaults
+ * ------------------------------------------------------------------ */
+const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/golf/';
+const STORE_KEY = 'golfdash.settings.v1';
+const CACHE_KEY = 'golfdash.cache.v1';
+
+const DEFAULT_TOURS = [
+  { id: 'pga',  name: 'PGA Tour',     short: 'PGA',  group: 'men',   url: ESPN + 'pga/scoreboard',  enabled: true },
+  { id: 'eur',  name: 'DP World Tour', short: 'DPWT', group: 'men',   url: ESPN + 'eur/scoreboard',  enabled: true },
+  { id: 'liv',  name: 'LIV Golf',     short: 'LIV',  group: 'men',   url: ESPN + 'liv/scoreboard',  enabled: true },
+  { id: 'lpga', name: 'LPGA Tour',    short: 'LPGA', group: 'women', url: ESPN + 'lpga/scoreboard', enabled: true },
+];
+const TOUR_SUGGESTIONS = [
+  { id: 'champions-tour', name: 'PGA Tour Champions', short: 'CHAMP', group: 'men', url: ESPN + 'champions-tour/scoreboard' },
+  { id: 'ntw', name: 'Korn Ferry Tour', short: 'KFT', group: 'men', url: ESPN + 'ntw/scoreboard' },
+];
+
+const DEFAULT_NEWS = [
+  { id: 'espn-json', name: 'ESPN Golf',          type: 'espn',  url: ESPN + 'news?limit=50', enabled: true, direct: true },
+  { id: 'bbc',       name: 'BBC Sport Golf',     type: 'rss',   url: 'https://feeds.bbci.co.uk/sport/golf/rss.xml', enabled: true },
+  { id: 'guardian',  name: 'The Guardian Golf',  type: 'rss',   url: 'https://www.theguardian.com/sport/golf/rss', enabled: true },
+  { id: 'sky',       name: 'Sky Sports Golf',    type: 'rss',   url: 'https://www.skysports.com/rss/12176', enabled: true },
+  { id: 'golfdigest',name: 'Golf Digest',        type: 'rss',   url: 'https://www.golfdigest.com/feed/rss', enabled: true },
+  { id: 'golfweek',  name: 'Golfweek',           type: 'rss',   url: 'https://golfweek.usatoday.com/feed/', enabled: true },
+];
+const NEWS_SUGGESTIONS = [
+  { id: 'golfmonthly', name: 'Golf Monthly',         type: 'rss', url: 'https://www.golfmonthly.com/feeds/all' },
+  { id: 'golfcom',     name: 'GOLF.com',             type: 'rss', url: 'https://golf.com/feed/' },
+  { id: 'ncg',         name: 'National Club Golfer', type: 'rss', url: 'https://www.nationalclubgolfer.com/feed/' },
+  { id: 'espn-rss',    name: 'ESPN Golf (RSS)',      type: 'rss', url: 'https://www.espn.com/espn/rss/golf/news' },
+  { id: 'pga-news',    name: 'ESPN PGA Tour news',   type: 'espn', url: ESPN + 'pga/news', direct: true },
+  { id: 'lpga-news',   name: 'ESPN LPGA news',       type: 'espn', url: ESPN + 'lpga/news', direct: true },
+];
+
+const DEFAULT_RELAYS = [
+  { id: 'allorigins', name: 'AllOrigins', template: 'https://api.allorigins.win/raw?url={url}', format: 'raw', enabled: true },
+  { id: 'codetabs',   name: 'CodeTabs',   template: 'https://api.codetabs.com/v1/proxy?quest={url}', format: 'raw', enabled: true },
+  { id: 'corsproxy',  name: 'corsproxy.io', template: 'https://corsproxy.io/?url={url}', format: 'raw', enabled: true },
+  { id: 'rss2json',   name: 'rss2json',   template: 'https://api.rss2json.com/v1/api.json?rss_url={url}', format: 'rss2json', enabled: true },
+];
+
+const DEFAULTS = {
+  tours: DEFAULT_TOURS,
+  news: DEFAULT_NEWS,
+  relays: DEFAULT_RELAYS,
+  useRelays: true,
+  liveRefreshMin: 2,
+  otherRefreshMin: 15,
+  comingUpDays: 14,
+  leaderboardRows: 10,
+  newsCount: 20,
+  theme: 'auto',
+  filter: 'all',
+  calRange: 'upcoming',
+};
+
+const MAJORS = [
+  /^the masters$/i, /masters tournament/i, /^pga championship$/i, /^u\.?s\.? open$/i, /^the open( championship)?$/i, /^\d*\s*the open$/i,
+  /chevron championship/i, /women'?s pga championship/i, /u\.?s\.? women'?s open/i, /evian championship/i, /(aig )?women'?s (british )?open$/i
+];
+const TEAM_EVENTS = /ryder cup|presidents cup|solheim cup/i;
+
+/* ------------------------------------------------------------------ *
+ * Utilities
+ * ------------------------------------------------------------------ */
+const $ = (s, r = document) => r.querySelector(s);
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => { try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
+const stripHtml = s => { if (!s) return ''; const d = new DOMParser().parseFromString(String(s), 'text/html'); return (d.body.textContent || '').replace(/\s+/g, ' ').trim(); };
+const uid = () => Math.random().toString(36).slice(2, 9);
+const DAY = 864e5;
+
+const fmtDate = (d, opts) => new Intl.DateTimeFormat(undefined, opts).format(d);
+function fmtRange(a, b) {
+  if (!a) return '';
+  const sameMonth = b && a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
+  if (!b || a.toDateString() === b.toDateString()) return fmtDate(a, { day: 'numeric', month: 'short' });
+  if (sameMonth) return `${a.getDate()}–${fmtDate(b, { day: 'numeric', month: 'short' })}`;
+  return `${fmtDate(a, { day: 'numeric', month: 'short' })} – ${fmtDate(b, { day: 'numeric', month: 'short' })}`;
+}
+function timeAgo(d) {
+  if (!d || isNaN(d)) return '';
+  const s = (Date.now() - d) / 1000;
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} hr ago`;
+  if (s < 7 * 86400) return `${Math.floor(s / 86400)} d ago`;
+  return fmtDate(d, { day: 'numeric', month: 'short' });
+}
+function countdown(start) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const s = new Date(start); s.setHours(0, 0, 0, 0);
+  const days = Math.round((s - today) / DAY);
+  if (days <= 0) return 'Starts today';
+  if (days === 1) return 'Starts tomorrow';
+  return `Starts in ${days} days`;
+}
+function parToNum(v) {
+  if (v == null || v === '') return null;
+  const s = String(v).trim().toUpperCase();
+  if (s === 'E' || s === 'EVEN') return 0;
+  const n = parseFloat(s);
+  return isNaN(n) ? null : n;
+}
+function parClass(n) { return n == null ? '' : n < 0 ? 'under' : n > 0 ? 'over' : 'even'; }
+function fmtPar(n, raw) {
+  if (n == null) return raw ? esc(raw) : '–';
+  if (n === 0) return 'E';
+  return n > 0 ? `+${n}` : String(n);
+}
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ------------------------------------------------------------------ *
+ * Settings storage
+ * ------------------------------------------------------------------ */
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (s && typeof s === 'object') return Object.assign(clone(DEFAULTS), s);
+  } catch {}
+  return clone(DEFAULTS);
+}
+let S = loadSettings();
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch {} }
+
+/* small persistent cache of parsed results so the page shows something instantly and survives outages */
+let CACHE = {};
+try { CACHE = JSON.parse(localStorage.getItem(CACHE_KEY)) || {}; } catch { CACHE = {}; }
+function cachePut(key, data) {
+  CACHE[key] = { t: Date.now(), data };
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(CACHE)); }
+  catch { /* quota: drop oldest half */
+    const keys = Object.keys(CACHE).sort((a, b) => CACHE[a].t - CACHE[b].t);
+    keys.slice(0, Math.ceil(keys.length / 2)).forEach(k => delete CACHE[k]);
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(CACHE)); } catch {}
+  }
+}
+const cacheGet = key => CACHE[key]?.data;
+
+/* ------------------------------------------------------------------ *
+ * Fetch layer: direct first for JSON, public relays (with failover) for feeds
+ * ------------------------------------------------------------------ */
+async function fetchText(url, ms = 12000) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.text();
+  } finally { clearTimeout(timer); }
+}
+const activeRelays = () => S.useRelays ? S.relays.filter(r => r.enabled && r.template.includes('{url}')) : [];
+let lastGoodRelay = null; // relay id that worked most recently, tried first
+function orderedRelays(format) {
+  const list = activeRelays().filter(r => !format || r.format === format);
+  if (lastGoodRelay) list.sort((a, b) => (b.id === lastGoodRelay) - (a.id === lastGoodRelay));
+  return list;
+}
+const relayUrl = (r, url) => r.template.replace('{url}', encodeURIComponent(url));
+
+async function getJSON(url) {
+  try { return JSON.parse(await fetchText(url)); }
+  catch (e) {
+    for (const r of orderedRelays('raw')) {
+      try { const j = JSON.parse(await fetchText(relayUrl(r, url))); lastGoodRelay = r.id; return j; } catch {}
+    }
+    throw e;
+  }
+}
+
+/* Feeds: relays first (most feeds block direct reads), then a direct attempt as the fallback */
+async function getFeed(url) {
+  for (const r of orderedRelays()) {
+    try {
+      const txt = await fetchText(relayUrl(r, url));
+      const items = r.format === 'rss2json' ? parseRss2Json(txt) : parseFeedXml(txt);
+      if (items.length) { lastGoodRelay = r.id; return { items, via: r.name }; }
+    } catch {}
+  }
+  const txt = await fetchText(url);
+  const items = parseFeedXml(txt);
+  if (!items.length) throw new Error('No items');
+  return { items, via: 'direct' };
+}
+
+function parseFeedXml(txt) {
+  const doc = new DOMParser().parseFromString(txt, 'text/xml');
+  if (doc.querySelector('parsererror')) return [];
+  const nodes = [...doc.querySelectorAll('item, entry')];
+  return nodes.map(n => {
+    const get = sel => n.getElementsByTagName(sel)[0]?.textContent?.trim() || '';
+    let link = get('link');
+    const linkEl = n.getElementsByTagName('link')[0];
+    if (!link && linkEl) link = linkEl.getAttribute('href') || '';
+    let img = '';
+    const media = n.getElementsByTagName('media:thumbnail')[0] || n.getElementsByTagName('media:content')[0] || n.getElementsByTagName('enclosure')[0];
+    if (media) img = media.getAttribute('url') || '';
+    const date = get('pubDate') || get('published') || get('updated') || get('dc:date');
+    return {
+      title: stripHtml(get('title')),
+      link: safeUrl(link),
+      desc: stripHtml(get('description') || get('summary') || get('content')).slice(0, 300),
+      date: date ? new Date(date) : null,
+      img: safeUrl(img),
+    };
+  }).filter(i => i.title && i.link);
+}
+function parseRss2Json(txt) {
+  const j = JSON.parse(txt);
+  if (j.status && j.status !== 'ok') return [];
+  return (j.items || []).map(i => ({
+    title: stripHtml(i.title), link: safeUrl(i.link), desc: stripHtml(i.description).slice(0, 300),
+    date: i.pubDate ? new Date(i.pubDate.replace(' ', 'T') + 'Z') : null, img: safeUrl(i.thumbnail || i.enclosure?.link || ''),
+  })).filter(i => i.title && i.link);
+}
+function parseEspnNews(j) {
+  return (j.articles || j.headlines || []).map(a => ({
+    title: a.headline || a.title || '',
+    link: safeUrl(a.links?.web?.href || a.link || ''),
+    desc: stripHtml(a.description || '').slice(0, 300),
+    date: a.published ? new Date(a.published) : (a.lastModified ? new Date(a.lastModified) : null),
+    img: safeUrl(a.images?.[0]?.url || ''),
+  })).filter(i => i.title && i.link);
+}
+
+/* ------------------------------------------------------------------ *
+ * ESPN scoreboard parsing
+ * ------------------------------------------------------------------ */
+function isMajor(name) { return MAJORS.some(r => r.test(String(name).trim())); }
+
+function parseScoreboard(j, tour) {
+  const events = (j.events || []).map(ev => parseEvent(ev, tour)).filter(Boolean);
+  const calRaw = j.leagues?.[0]?.calendar || [];
+  const calendar = calRaw.filter(c => c && typeof c === 'object').map(c => ({
+    id: String(c.id || c.event?.id || ''),
+    name: c.label || c.name || '',
+    start: c.startDate ? new Date(c.startDate) : null,
+    end: c.endDate ? new Date(c.endDate) : null,
+  })).filter(c => c.name && c.start);
+  return { events, calendar };
+}
+
+function parseEvent(ev, tour) {
+  const comp = ev.competitions?.[0] || {};
+  const st = ev.status?.type || comp.status?.type || {};
+  const venue = comp.venue || ev.venue || (ev.courses && ev.courses[0]) || {};
+  const addr = venue.address || {};
+  const location = [addr.city, addr.state || addr.country].filter(Boolean).join(', ');
+  const players = (comp.competitors || []).map((c, idx) => {
+    const scoreRaw = typeof c.score === 'object' && c.score ? (c.score.displayValue ?? c.score.value) : c.score;
+    const lines = (c.linescores || []).filter(l => l && (l.value != null || l.displayValue));
+    const rounds = lines.map(l => (l.value != null && l.value > 0) ? Math.round(l.value) : '');
+    const cur = lines.length ? lines[lines.length - 1] : null;
+    let thru = c.status?.thru;
+    if (thru === 18) thru = 'F';
+    if ((thru == null || thru === 0) && c.status?.displayValue) thru = c.status.displayValue;
+    if (thru == null && c.status?.type?.shortDetail) thru = c.status.type.shortDetail;
+    return {
+      order: c.order ?? c.sortOrder ?? idx + 1,
+      pos: c.status?.position?.displayName || '',
+      name: c.athlete?.displayName || c.athlete?.fullName || c.team?.displayName || c.displayName || 'Unknown',
+      flag: safeUrl(c.athlete?.flag?.href || c.team?.logo || ''),
+      country: c.athlete?.flag?.alt || '',
+      raw: scoreRaw,
+      toPar: parToNum(scoreRaw),
+      today: cur && cur.displayValue && /^[+-]?\d+$|^E$/i.test(cur.displayValue) ? parToNum(cur.displayValue) : null,
+      thru: thru ?? '',
+      rounds,
+      cut: /cut|wd|dq|mdf/i.test(c.status?.type?.name || c.status?.type?.description || ''),
+    };
+  });
+  players.sort((a, b) => a.order - b.order);
+  // fill missing positions with tie-aware ranks
+  if (players.length && !players.some(p => p.pos)) {
+    let rank = 0;
+    players.forEach((p, i) => {
+      if (i === 0 || p.toPar !== players[i - 1].toPar) rank = i + 1;
+      p._rank = rank;
+    });
+    players.forEach(p => {
+      const tied = players.filter(q => q._rank === p._rank).length > 1;
+      p.pos = p.cut ? 'CUT' : (tied ? 'T' : '') + p._rank;
+    });
+  }
+  const name = ev.name || ev.shortName || 'Event';
+  const links = (ev.links || []).map(l => ({ text: l.text || l.shortText || 'Link', href: safeUrl(l.href), rel: (l.rel || []).join(' ') })).filter(l => l.href);
+  const espnLink = links.find(l => /leaderboard|summary|event/.test(l.rel))?.href || `https://www.espn.com/golf/leaderboard/_/tournamentId/${encodeURIComponent(ev.id)}`;
+  return {
+    id: String(ev.id), tourId: tour.id, tourName: tour.name, tourShort: tour.short || tour.name, group: tour.group,
+    name, start: ev.date ? new Date(ev.date) : null, end: ev.endDate ? new Date(ev.endDate) : null,
+    state: st.state || 'pre', detail: st.detail || st.shortDetail || st.description || '',
+    round: ev.status?.period || comp.status?.period || null,
+    venue: venue.fullName || venue.name || '', location,
+    link: espnLink, players, major: isMajor(name), team: TEAM_EVENTS.test(name),
+    defending: ev.defendingChampion?.athlete?.displayName || ev.defendingChampion?.displayName || '',
+  };
+}
+
+/* ------------------------------------------------------------------ *
+ * Summaries and news matching
+ * ------------------------------------------------------------------ */
+function leaderLine(ev) {
+  const ps = ev.players.filter(p => p.toPar != null);
+  if (!ps.length) return '';
+  const best = ps[0].toPar;
+  const leaders = ps.filter(p => p.toPar === best);
+  const next = ps.find(p => p.toPar !== best);
+  const names = leaders.slice(0, 3).map(p => p.name);
+  const lead = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}${leaders.length > 3 ? ' and others' : ''}` : names[0];
+  const score = fmtPar(best);
+  const margin = next && next.toPar != null ? next.toPar - best : null;
+  if (ev.state === 'post') {
+    if (leaders.length > 1) return `Finished with ${lead} tied at ${score}.`;
+    return `${lead} won at ${score}${margin ? `, by ${margin} stroke${margin === 1 ? '' : 's'}` : ''}.`;
+  }
+  if (leaders.length > 1) return `${lead} share the lead at ${score}.`;
+  return `${lead} leads at ${score}${margin ? ` by ${margin} stroke${margin === 1 ? '' : 's'}` : ''}.`;
+}
+function summary(ev) {
+  if (ev.team) return ev.detail || '';
+  const lead = leaderLine(ev);
+  if (ev.state === 'in') return `${ev.detail ? ev.detail + '. ' : ''}${lead}`;
+  if (ev.state === 'post') return lead || 'Final.';
+  return ev.detail || '';
+}
+
+const STOP = new Set(['the','of','at','and','presented','by','championship','classic','open','invitational','tournament','golf','cup','challenge','international','pro','am','in','de','la','tour','event','final','series','women','womens','men','mens','ladies']);
+function eventPhrases(name, venue) {
+  const n = String(name).toLowerCase().replace(/presented by.*$/, '').replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const phrases = new Set([n]);
+  const words = n.split(' ');
+  // drop a leading sponsor word if the rest is still specific (e.g. "hero world challenge" -> "world challenge")
+  if (words.length >= 3) phrases.add(words.slice(1).join(' '));
+  if (words.length >= 4) phrases.add(words.slice(2).join(' '));
+  const distinctive = words.filter(w => w.length > 3 && !STOP.has(w) && !/^\d+$/.test(w));
+  if (venue) {
+    const v = venue.toLowerCase().replace(/\b(golf|country|club|course|resort|links|the|&|and)\b/g, ' ').replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (v.length > 5) phrases.add(v);
+  }
+  return { phrases: [...phrases].filter(p => p.split(' ').length >= 2 || p.length > 7), distinctive };
+}
+function matchNews(name, venue, items, max = 6) {
+  const { phrases, distinctive } = eventPhrases(name, venue);
+  const out = [];
+  for (const it of items) {
+    const text = (it.title + ' ' + it.desc).toLowerCase().replace(/[^a-z0-9' ]+/g, ' ');
+    let ok = phrases.some(p => text.includes(p));
+    if (!ok && distinctive.length >= 2) ok = distinctive.filter(w => text.includes(w)).length >= Math.min(2, distinctive.length);
+    if (ok) out.push(it);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ *
+ * State and loading
+ * ------------------------------------------------------------------ */
+const state = {
+  events: [], calendar: [], news: [], newsErrors: [], tourErrors: [],
+  open: new Set(), showAllNews: false, loading: true, lastUpdate: null,
+};
+
+async function loadTours() {
+  const tours = S.tours.filter(t => t.enabled);
+  const results = await Promise.all(tours.map(async t => {
+    try {
+      const j = await getJSON(t.url);
+      const parsed = parseScoreboard(j, t);
+      cachePut('tour:' + t.url, serialise(parsed));
+      return { t, ...parsed };
+    } catch (e) {
+      const cached = cacheGet('tour:' + t.url);
+      return { t, ...(cached ? deserialise(cached) : { events: [], calendar: [] }), error: true };
+    }
+  }));
+  const events = [], calendar = [], errs = [];
+  for (const r of results) {
+    if (r.error) errs.push(r.t.name);
+    events.push(...r.events);
+    const evIds = new Set(r.events.map(e => e.id));
+    r.calendar.forEach(c => calendar.push({ ...c, tourId: r.t.id, tourName: r.t.name, tourShort: r.t.short || r.t.name, group: r.t.group, major: isMajor(c.name), team: TEAM_EVENTS.test(c.name), link: c.id ? `https://www.espn.com/golf/leaderboard/_/tournamentId/${encodeURIComponent(c.id)}` : '' }));
+    // make sure current events appear on the calendar even if the calendar list lacks them
+    r.events.forEach(e => { if (!r.calendar.some(c => c.id === e.id)) calendar.push({ id: e.id, name: e.name, start: e.start, end: e.end, tourId: e.tourId, tourName: e.tourName, tourShort: e.tourShort, group: e.group, major: e.major, team: e.team, link: e.link }); });
+    void evIds;
+  }
+  state.events = events; state.calendar = calendar; state.tourErrors = errs;
+}
+// Dates need converting when storing in localStorage
+function serialise(o) { return JSON.parse(JSON.stringify(o)); }
+function deserialise(o) {
+  const fix = x => { ['start', 'end', 'date'].forEach(k => { if (x[k]) x[k] = new Date(x[k]); }); return x; };
+  if (Array.isArray(o)) return o.map(fix);
+  return { events: (o.events || []).map(fix), calendar: (o.calendar || []).map(fix) };
+}
+
+async function loadNews() {
+  const sources = S.news.filter(n => n.enabled);
+  const errs = [];
+  const all = await Promise.all(sources.map(async src => {
+    try {
+      let items;
+      if (src.type === 'espn') items = parseEspnNews(await getJSON(src.url));
+      else items = (await getFeed(src.url)).items;
+      items = items.map(i => ({ ...i, source: src.name }));
+      cachePut('news:' + src.url, serialise(items.slice(0, 40)));
+      return items;
+    } catch {
+      errs.push(src.name);
+      const c = cacheGet('news:' + src.url);
+      return c ? deserialise(c) : [];
+    }
+  }));
+  // merge, de-duplicate by link and normalised title, newest first
+  const seenL = new Set(), seenT = new Set(), merged = [];
+  const norm = t => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').slice(0, 9).join(' ');
+  all.flat().sort((a, b) => (b.date || 0) - (a.date || 0)).forEach(i => {
+    const l = i.link.replace(/[?#].*$/, ''), t = norm(i.title);
+    if (seenL.has(l) || seenT.has(t)) return;
+    seenL.add(l); seenT.add(t); merged.push(i);
+  });
+  state.news = merged; state.newsErrors = errs;
+}
+
+let busy = false;
+async function refresh({ tours = true, news = true } = {}) {
+  if (busy) return; busy = true;
+  $('#btnRefresh').classList.add('spin');
+  try {
+    await Promise.all([tours ? loadTours() : null, news ? loadNews() : null]);
+    state.loading = false; state.lastUpdate = new Date();
+    render();
+  } finally {
+    busy = false; $('#btnRefresh').classList.remove('spin');
+    schedule();
+  }
+}
+
+/* Timers: live refresh while an event is in play, slower refresh otherwise; paused when the tab is hidden */
+let tLive = null, tOther = null, lastOther = 0, lastLive = 0;
+function anyLive() { return state.events.some(e => e.state === 'in'); }
+function schedule() {
+  clearTimeout(tLive); clearTimeout(tOther);
+  if (document.hidden) return;
+  const liveMs = Math.max(0.5, +S.liveRefreshMin || 2) * 60e3;
+  const otherMs = Math.max(1, +S.otherRefreshMin || 15) * 60e3;
+  if (anyLive()) tLive = setTimeout(() => { lastLive = Date.now(); refresh({ tours: true, news: false }); }, liveMs);
+  tOther = setTimeout(() => { lastOther = Date.now(); refresh(); }, otherMs);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { clearTimeout(tLive); clearTimeout(tOther); return; }
+  const stale = state.lastUpdate && (Date.now() - state.lastUpdate) > Math.min((+S.liveRefreshMin || 2) * 60e3, 5 * 60e3);
+  if (stale) refresh(); else schedule();
+});
+
+/* ------------------------------------------------------------------ *
+ * Rendering
+ * ------------------------------------------------------------------ */
+const ICON_CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+function passesFilter(x) {
+  const f = S.filter;
+  if (f === 'all') return true;
+  if (f === 'men' || f === 'women') return x.group === f;
+  if (f === 'majors') return x.major || x.team;
+  return x.tourId === f;
+}
+
+function renderFilters() {
+  const tours = S.tours.filter(t => t.enabled);
+  const opts = [['all', 'All'], ['men', 'Men'], ['women', 'Women'], ['majors', 'Majors & cups'], ...tours.map(t => [t.id, t.name])];
+  if (!opts.some(o => o[0] === S.filter)) S.filter = 'all';
+  $('#filters').innerHTML = opts.map(([id, label]) => `<button class="chip" type="button" data-filter="${esc(id)}" aria-pressed="${S.filter === id}">${esc(label)}</button>`).join('');
+}
+
+function badges(x, live) {
+  return `<span class="badge tour">${esc(x.tourShort)}</span>${x.major ? '<span class="badge major">Major</span>' : ''}${x.team ? '<span class="badge major">Team event</span>' : ''}${live ? '<span class="badge live">Live</span>' : ''}`;
+}
+
+function newsListHtml(items, cls = 'small-news') {
+  if (!items.length) return '<p class="ev-sub">No matching stories from your news sources yet.</p>';
+  return `<ul class="news-list ${cls}">${items.map(i => `<li class="news-item"><div><a class="title" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a><div class="news-meta">${esc(i.source)}${i.date ? ' · ' + esc(timeAgo(i.date)) : ''}</div></div></li>`).join('')}</ul>`;
+}
+
+function lbRows(ev, rows) {
+  const ps = rows ? ev.players.slice(0, rows) : ev.players;
+  const maxR = Math.max(0, ...ev.players.map(p => p.rounds.length));
+  const rHead = Array.from({ length: maxR }, (_, i) => `<th class="num rounds">R${i + 1}</th>`).join('');
+  return `<table class="lb"><thead><tr><th class="pos">Pos</th><th class="player">Player</th><th class="num">To par</th><th class="num">Today</th><th class="num">Thru</th>${rHead}</tr></thead><tbody>${
+    ps.map(p => `<tr><td class="pos">${esc(p.pos)}</td><td class="player">${p.flag ? `<img class="flag" src="${esc(p.flag)}" alt="${esc(p.country)}" loading="lazy">` : ''}${esc(p.name)}</td><td class="num topar ${parClass(p.toPar)}">${fmtPar(p.toPar, p.raw)}</td><td class="num ${parClass(p.today)}">${p.today == null ? '–' : fmtPar(p.today)}</td><td class="num">${esc(p.thru)}</td>${Array.from({ length: maxR }, (_, i) => `<td class="num rounds">${esc(p.rounds[i] ?? '')}</td>`).join('')}</tr>`).join('')
+  }</tbody></table>`;
+}
+
+function liveCard(ev) {
+  const key = 'ev:' + ev.tourId + ':' + ev.id;
+  const open = state.open.has(key);
+  const rows = Math.max(3, +S.leaderboardRows || 10);
+  const stories = matchNews(ev.name, ev.venue, state.news);
+  const sub = [fmtRange(ev.start, ev.end), ev.venue, ev.location].filter(Boolean).join(' · ');
+  const more = ev.players.length > rows;
+  return `<article class="card${open ? ' open' : ''}" data-key="${esc(key)}">
+    <button class="card-head" type="button" aria-expanded="${open}" data-toggle="${esc(key)}">
+      ${ICON_CHEV}
+      <div class="meta">${badges(ev, ev.state === 'in')}${ev.state === 'post' ? '<span class="badge">Final</span>' : ''}</div>
+      <h3 class="ev-name">${esc(ev.name)}</h3>
+      <div class="ev-sub">${esc(sub)}</div>
+      <p class="summary">${esc(summary(ev))}</p>
+    </button>
+    ${ev.players.length ? `<div class="lb-wrap">${lbRows(ev, open ? 0 : rows)}</div>` : '<p class="empty">Leaderboard not available yet.</p>'}
+    ${!open && more ? `<div class="more-row"><button class="text-btn" type="button" data-toggle="${esc(key)}">Show full field (${ev.players.length})</button></div>` : ''}
+    <div class="details">
+      <h3>News about this event</h3>
+      ${newsListHtml(stories)}
+      <h3>Links</h3>
+      <div class="links"><a class="link-btn" href="${esc(ev.link)}" target="_blank" rel="noopener noreferrer">Full leaderboard on ESPN ↗</a></div>
+      <div class="more-row" style="padding-left:0"><button class="text-btn" type="button" data-toggle="${esc(key)}">Show less</button></div>
+    </div>
+  </article>`;
+}
+
+function upcomingCard(c) {
+  const key = 'up:' + c.tourId + ':' + (c.id || c.name);
+  const open = state.open.has(key);
+  const ev = state.events.find(e => e.id === c.id && e.tourId === c.tourId);
+  const venue = ev?.venue || '', location = ev?.location || '';
+  const stories = matchNews(c.name, venue, state.news);
+  const sub = [fmtRange(c.start, c.end), venue, location].filter(Boolean).join(' · ');
+  const defending = ev?.defending;
+  return `<article class="card${open ? ' open' : ''}">
+    <button class="card-head" type="button" aria-expanded="${open}" data-toggle="${esc(key)}">
+      ${ICON_CHEV}
+      <div class="meta">${badges(c, false)}</div>
+      <h3 class="ev-name">${esc(c.name)}</h3>
+      <div class="ev-sub">${esc(sub)}</div>
+      <p class="summary"><strong>${esc(countdown(c.start))}</strong>${stories.length ? ` · ${stories.length} stor${stories.length === 1 ? 'y' : 'ies'}` : ''}${defending ? ` · Defending: ${esc(defending)}` : ''}</p>
+    </button>
+    <div class="details">
+      <h3>Previews and news</h3>
+      ${newsListHtml(stories)}
+      ${c.link ? `<h3>Links</h3><div class="links"><a class="link-btn" href="${esc(c.link)}" target="_blank" rel="noopener noreferrer">Event page and tee times on ESPN ↗</a></div>` : ''}
+    </div>
+  </article>`;
+}
+
+function renderLive() {
+  const el = $('#live');
+  if (state.loading) { el.innerHTML = '<div class="card skel skel-card"></div><div class="card skel skel-card"></div>'; return; }
+  const now = Date.now();
+  const list = state.events.filter(passesFilter).filter(e => e.state === 'in' || (e.state === 'post' && e.end && now - e.end < 3 * DAY) || (e.state === 'post' && !e.end && e.start && now - e.start < 7 * DAY));
+  list.sort((a, b) => (a.state === 'in' ? 0 : 1) - (b.state === 'in' ? 0 : 1) || (b.major - a.major) || (a.start - b.start));
+  const liveN = list.filter(e => e.state === 'in').length;
+  $('#liveSub').textContent = liveN ? `${liveN} in play` : '';
+  if (!list.length) {
+    const next = upcomingList()[0];
+    el.innerHTML = `<div class="card empty" style="grid-column:1/-1"><strong>No events in play right now.</strong>${next ? `<br>Next up: ${esc(next.name)} (${esc(next.tourName)}), ${esc(countdown(next.start).toLowerCase())}.` : ''}</div>`;
+    return;
+  }
+  el.innerHTML = list.map(liveCard).join('');
+}
+
+function upcomingList() {
+  const now = Date.now(), horizon = now + (+S.comingUpDays || 14) * DAY;
+  const liveIds = new Set(state.events.filter(e => e.state !== 'pre').map(e => e.tourId + ':' + e.id));
+  return state.calendar.filter(passesFilter)
+    .filter(c => c.start && !liveIds.has(c.tourId + ':' + c.id))
+    .filter(c => { const endT = (c.end || c.start).getTime() + DAY; return endT > now && c.start.getTime() < horizon && (c.start.getTime() > now - DAY || state.events.some(e => e.id === c.id && e.state === 'pre')); })
+    .sort((a, b) => a.start - b.start || (b.major - a.major));
+}
+function renderUpcoming() {
+  const el = $('#upcoming');
+  if (state.loading) { el.innerHTML = '<div class="card skel" style="height:130px"></div>'.repeat(3); return; }
+  const list = upcomingList();
+  $('#upSub').textContent = `Next ${+S.comingUpDays || 14} days`;
+  el.innerHTML = list.length ? list.map(upcomingCard).join('') : `<div class="card empty" style="grid-column:1/-1">Nothing scheduled in the next ${+S.comingUpDays || 14} days for this filter. See the calendar below for later events.</div>`;
+}
+
+function renderNews() {
+  const el = $('#news');
+  if (state.loading) { el.innerHTML = Array.from({ length: 5 }, () => '<li class="news-item"><div class="skel" style="height:44px;width:100%"></div></li>').join(''); return; }
+  const n = +S.newsCount || 20;
+  const items = state.showAllNews ? state.news.slice(0, 100) : state.news.slice(0, n);
+  const srcCount = S.news.filter(s => s.enabled).length;
+  $('#newsSub').textContent = `${srcCount} source${srcCount === 1 ? '' : 's'}`;
+  el.innerHTML = items.length ? items.map(i => `<li class="news-item">
+      ${i.img ? `<img class="news-thumb" src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+      <div><a class="title" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a>
+      <div class="news-meta">${esc(i.source)}${i.date ? ' · ' + esc(timeAgo(i.date)) : ''}</div>
+      ${i.desc ? `<div class="news-snip">${esc(i.desc)}</div>` : ''}</div></li>`).join('')
+    : '<li class="empty">No news loaded. Check your news sources in Settings.</li>';
+  $('#newsMore').innerHTML = state.news.length > n ? `<button class="text-btn" type="button" id="btnMoreNews">${state.showAllNews ? 'Show fewer' : 'Show more stories'}</button>` : '';
+}
+
+function renderCalendar() {
+  const el = $('#calendar');
+  if (state.loading) { el.innerHTML = '<div class="skel" style="height:200px;margin:12px"></div>'; return; }
+  const now = Date.now();
+  let list = state.calendar.filter(passesFilter);
+  const range = S.calRange;
+  if (range === 'upcoming') list = list.filter(c => (c.end || c.start).getTime() + DAY > now);
+  else if (range === 'recent') list = list.filter(c => c.start.getTime() < now && c.start.getTime() > now - 60 * DAY).reverse();
+  list.sort((a, b) => range === 'recent' ? b.start - a.start : a.start - b.start);
+  $$('#calRange button').forEach(b => b.setAttribute('aria-pressed', b.dataset.range === range));
+  $('#calSub').textContent = `${list.length} event${list.length === 1 ? '' : 's'}`;
+  if (!list.length) { el.innerHTML = '<div class="empty">No events for this range and filter.</div>'; return; }
+  let html = '', month = '';
+  for (const c of list) {
+    const m = fmtDate(c.start, { month: 'long', year: 'numeric' });
+    if (m !== month) { html += `<div class="cal-month">${esc(m)}</div>`; month = m; }
+    const ev = state.events.find(e => e.id === c.id && e.tourId === c.tourId);
+    const endT = (c.end || c.start).getTime() + DAY;
+    let status = '', cls = '';
+    if (ev?.state === 'in') { status = 'Live'; cls = 'live'; }
+    else if (ev?.state === 'post' || endT < now) status = 'Finished';
+    else if (c.start.getTime() <= now) status = 'This week';
+    else status = countdown(c.start).replace('Starts ', '');
+    const name = esc(c.name) + `<span class="badge tour">${esc(c.tourShort)}</span>${c.major ? '<span class="badge major">Major</span>' : ''}`;
+    html += `<div class="cal-row"><div class="cal-date">${esc(fmtRange(c.start, c.end))}</div><div class="cal-name">${c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${name}</a>` : name}</div><div class="cal-status ${cls}">${esc(status)}</div></div>`;
+  }
+  el.innerHTML = html;
+}
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+function renderBanners() {
+  const b = [];
+  if (DEMO) b.push('<div class="banner">Demo mode: showing made-up sample data. Remove <code>?demo</code> from the address to see live data.</div>');
+  if (!state.loading && state.tourErrors.length) b.push(`<div class="banner warn">Couldn't reach ${esc(state.tourErrors.join(', '))}. Showing the last saved results where available.</div>`);
+  const allNewsFailed = !state.loading && state.newsErrors.length && state.newsErrors.length === S.news.filter(n => n.enabled).length;
+  if (allNewsFailed) b.push('<div class="banner warn">No news sources could be reached. If you use relays, try turning another on in Settings.</div>');
+  $('#banners').innerHTML = b.join('');
+}
+
+function renderUpdated() {
+  const u = $('#updated');
+  if (!state.lastUpdate) { u.textContent = 'Loading…'; return; }
+  const errs = state.newsErrors.length ? ` · ${state.newsErrors.length} news source${state.newsErrors.length === 1 ? '' : 's'} unavailable` : '';
+  u.textContent = `Updated ${fmtDate(state.lastUpdate, { hour: 'numeric', minute: '2-digit' })}${errs}`;
+  u.title = state.newsErrors.length ? 'Unavailable: ' + state.newsErrors.join(', ') : '';
+}
+
+function render() {
+  renderFilters(); renderBanners(); renderLive(); renderUpcoming(); renderNews(); renderCalendar(); renderUpdated();
+}
+
+/* ------------------------------------------------------------------ *
+ * Theme
+ * ------------------------------------------------------------------ */
+const mq = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  const t = S.theme === 'auto' ? (mq.matches ? 'dark' : 'light') : S.theme;
+  document.documentElement.dataset.theme = t;
+  $('#themeLbl').textContent = S.theme === 'auto' ? 'Auto' : S.theme === 'dark' ? 'Dark' : 'Light';
+  $('#btnTheme').setAttribute('aria-label', `Theme: ${$('#themeLbl').textContent}. Click to change.`);
+}
+mq.addEventListener?.('change', applyTheme);
+
+/* ------------------------------------------------------------------ *
+ * Settings panel
+ * ------------------------------------------------------------------ */
+const testStatus = {}; // id -> {ok, msg}
+function sw(id, checked, label) {
+  return `<label class="switch"><input type="checkbox" ${checked ? 'checked' : ''} data-sw="${esc(id)}" aria-label="${esc(label)}"><span></span></label>`;
+}
+function statusHtml(id) {
+  const s = testStatus[id]; if (!s) return '';
+  return `<div class="status ${s.ok ? 'ok' : 'bad'}">${esc(s.msg)}</div>`;
+}
+function renderSettings() {
+  const tourSugg = TOUR_SUGGESTIONS.filter(s => !S.tours.some(t => t.url === s.url));
+  const newsSugg = NEWS_SUGGESTIONS.filter(s => !S.news.some(n => n.url === s.url));
+  $('#settingsBody').innerHTML = `
+  <div class="set-sec">
+    <h3>Tours and scores</h3>
+    <p class="help">Each tour reads ESPN's public scoreboard. Majors and team cups appear within their tours.</p>
+    <div class="set-list">${S.tours.map(t => `<div class="set-item">
+      ${sw('tour:' + t.id, t.enabled, 'Show ' + t.name)}
+      <div class="grow"><div class="name">${esc(t.name)} <span class="badge">${t.group === 'women' ? 'Women' : 'Men'}</span></div><div class="url">${esc(t.url)}</div>${statusHtml('tour:' + t.id)}</div>
+      <button class="mini-btn" type="button" data-test="tour:${esc(t.id)}">Test</button>
+      <button class="mini-btn" type="button" data-remove="tour:${esc(t.id)}" aria-label="Remove ${esc(t.name)}">✕</button>
+    </div>`).join('') || '<div class="empty">No tours. Add one below.</div>'}</div>
+    ${tourSugg.length ? `<div class="sugg">${tourSugg.map(s => `<button class="chip" type="button" data-add-tour="${esc(s.id)}">${esc(s.name)}</button>`).join('')}</div>` : ''}
+    <form class="add-form" id="addTour">
+      <strong>Add a tour or data source</strong>
+      <div class="row"><input name="name" placeholder="Name, e.g. Asian Tour" required><select name="group" aria-label="Category"><option value="men">Men</option><option value="women">Women</option></select></div>
+      <input name="url" type="url" placeholder="ESPN-format scoreboard URL" required>
+      <div class="row"><button class="primary" type="submit">Add</button></div>
+    </form>
+  </div>
+
+  <div class="set-sec">
+    <h3>News sources</h3>
+    <p class="help">RSS or Atom feeds from any publisher, or ESPN news JSON. Stories are merged, de-duplicated and matched to events.</p>
+    <div class="set-list">${S.news.map((n, i) => `<div class="set-item">
+      ${sw('news:' + n.id, n.enabled, 'Use ' + n.name)}
+      <div class="grow"><div class="name">${esc(n.name)} <span class="badge">${n.type === 'espn' ? 'ESPN JSON' : 'RSS'}</span></div><div class="url">${esc(n.url)}</div>${statusHtml('news:' + n.id)}</div>
+      <button class="mini-btn" type="button" data-test="news:${esc(n.id)}">Test</button>
+      <button class="mini-btn" type="button" data-remove="news:${esc(n.id)}" aria-label="Remove ${esc(n.name)}">✕</button>
+    </div>`).join('') || '<div class="empty">No news sources. Add one below.</div>'}</div>
+    ${newsSugg.length ? `<p class="help" style="margin-top:12px">Suggestions:</p><div class="sugg">${newsSugg.map(s => `<button class="chip" type="button" data-add-news="${esc(s.id)}">${esc(s.name)}</button>`).join('')}</div>` : ''}
+    <form class="add-form" id="addNews">
+      <strong>Add a news source</strong>
+      <div class="row"><input name="name" placeholder="Name, e.g. Today's Golfer" required><select name="type" aria-label="Type"><option value="rss">RSS / Atom</option><option value="espn">ESPN JSON</option></select></div>
+      <input name="url" type="url" placeholder="Feed URL" required>
+      <div class="row"><button class="primary" type="submit">Add</button></div>
+    </form>
+  </div>
+
+  <div class="set-sec">
+    <h3>News relays</h3>
+    <p class="help">Most news feeds block pages from reading them directly, so the page reads them through free public relays, trying each in order. If all fail, it tries the feed directly and keeps ESPN news.</p>
+    <div class="set-list">
+      <div class="set-item">${sw('useRelays', S.useRelays, 'Use public relays')}<div class="grow"><div class="name">Use public relays</div><div class="url">Turn off to use direct sources only</div></div></div>
+      ${S.relays.map((r, i) => `<div class="set-item">
+        ${sw('relay:' + r.id, r.enabled, 'Use relay ' + r.name)}
+        <div class="grow"><div class="name">${i + 1}. ${esc(r.name)}${r.format === 'rss2json' ? ' <span class="badge">RSS→JSON</span>' : ''}</div><div class="url">${esc(r.template)}</div>${statusHtml('relay:' + r.id)}</div>
+        <button class="mini-btn" type="button" data-test="relay:${esc(r.id)}">Test</button>
+        <button class="mini-btn" type="button" data-up="${esc(r.id)}" ${i === 0 ? 'disabled' : ''} aria-label="Move ${esc(r.name)} up">↑</button>
+        <button class="mini-btn" type="button" data-remove="relay:${esc(r.id)}" aria-label="Remove ${esc(r.name)}">✕</button>
+      </div>`).join('')}
+    </div>
+    <form class="add-form" id="addRelay">
+      <strong>Add a relay</strong>
+      <div class="row"><input name="name" placeholder="Name" required><select name="format" aria-label="Relay format"><option value="raw">Returns the feed as-is</option><option value="rss2json">Returns rss2json-style JSON</option></select></div>
+      <input name="template" placeholder="https://my-relay.example/?url={url}" required>
+      <div class="row"><button class="primary" type="submit">Add</button></div>
+    </form>
+  </div>
+
+  <div class="set-sec">
+    <h3>Refresh and display</h3>
+    <div class="set-list">
+      <div class="field"><label for="fLive">Live scores refresh (minutes)</label><input id="fLive" type="number" min="0.5" max="60" step="0.5" value="${esc(S.liveRefreshMin)}" data-num="liveRefreshMin"></div>
+      <div class="field"><label for="fOther">News and calendar refresh (minutes)</label><input id="fOther" type="number" min="1" max="240" step="1" value="${esc(S.otherRefreshMin)}" data-num="otherRefreshMin"></div>
+      <div class="field"><label for="fDays">Coming up window (days)</label><input id="fDays" type="number" min="1" max="60" step="1" value="${esc(S.comingUpDays)}" data-num="comingUpDays"></div>
+      <div class="field"><label for="fRows">Leaderboard rows before expanding</label><input id="fRows" type="number" min="3" max="50" step="1" value="${esc(S.leaderboardRows)}" data-num="leaderboardRows"></div>
+      <div class="field"><label for="fNews">Top news stories shown</label><input id="fNews" type="number" min="5" max="100" step="1" value="${esc(S.newsCount)}" data-num="newsCount"></div>
+      <div class="field"><label for="fTheme">Theme</label><select id="fTheme" data-theme-select><option value="auto" ${S.theme === 'auto' ? 'selected' : ''}>Auto (device)</option><option value="light" ${S.theme === 'light' ? 'selected' : ''}>Light</option><option value="dark" ${S.theme === 'dark' ? 'selected' : ''}>Dark</option></select></div>
+    </div>
+  </div>
+
+  <div class="set-sec">
+    <h3>Back up and restore</h3>
+    <p class="help">Settings are saved in this browser only. Export them to move to another device.</p>
+    <div class="actions">
+      <button class="mini-btn" type="button" id="btnExport">Export settings</button>
+      <label class="mini-btn" style="display:inline-flex;align-items:center;cursor:pointer">Import settings<input type="file" accept="application/json,.json" id="fileImport" hidden></label>
+      <button class="mini-btn" type="button" id="btnReset">Restore defaults</button>
+    </div>
+  </div>`;
+}
+
+function findItem(key) {
+  const [kind, id] = key.split(/:(.+)/);
+  const list = kind === 'tour' ? S.tours : kind === 'news' ? S.news : S.relays;
+  return { kind, list, item: list.find(x => x.id === id) };
+}
+
+async function testItem(key) {
+  const { kind, item } = findItem(key);
+  if (!item) return;
+  testStatus[key] = { ok: true, msg: 'Testing…' }; renderSettings();
+  try {
+    if (kind === 'tour') {
+      const p = parseScoreboard(await getJSON(item.url), item);
+      testStatus[key] = { ok: true, msg: `✓ Working: ${p.events.length} current event(s), ${p.calendar.length} on calendar` };
+    } else if (kind === 'news') {
+      const items = item.type === 'espn' ? parseEspnNews(await getJSON(item.url)) : (await getFeed(item.url)).items;
+      testStatus[key] = { ok: !!items.length, msg: items.length ? `✓ Working: ${items.length} stories` : 'No stories found' };
+    } else {
+      const sample = 'https://feeds.bbci.co.uk/sport/golf/rss.xml';
+      const txt = await fetchText(relayUrl(item, sample));
+      const n = (item.format === 'rss2json' ? parseRss2Json(txt) : parseFeedXml(txt)).length;
+      testStatus[key] = { ok: n > 0, msg: n ? `✓ Working: read ${n} stories from a test feed` : 'Reached, but no stories came back' };
+    }
+  } catch (e) {
+    testStatus[key] = { ok: false, msg: `✗ Couldn't load (${e.message || 'network error'})` };
+  }
+  renderSettings();
+}
+
+function openSettings() {
+  renderSettings();
+  $('#drawer').classList.add('show'); $('#scrim').classList.add('show');
+  $('#btnSettings').setAttribute('aria-expanded', 'true');
+  setTimeout(() => $('#btnClose').focus(), 50);
+}
+let settingsDirty = false;
+function closeSettings() {
+  $('#drawer').classList.remove('show'); $('#scrim').classList.remove('show');
+  $('#btnSettings').setAttribute('aria-expanded', 'false');
+  $('#btnSettings').focus();
+  if (settingsDirty) { settingsDirty = false; state.loading = !state.events.length; render(); refresh(); }
+}
+function changed() { save(); settingsDirty = true; }
+
+$('#settingsBody').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.sw) {
+    const k = t.dataset.sw;
+    if (k === 'useRelays') S.useRelays = t.checked;
+    else { const { item } = findItem(k); if (item) item.enabled = t.checked; }
+    changed(); if (k === 'useRelays') renderSettings();
+  } else if (t.dataset.num) {
+    const v = parseFloat(t.value);
+    if (!isNaN(v) && v >= +t.min && v <= +t.max) { S[t.dataset.num] = v; changed(); render(); }
+    else { toast(`Please enter a number between ${t.min} and ${t.max}`); t.value = S[t.dataset.num]; }
+  } else if (t.hasAttribute('data-theme-select')) {
+    S.theme = t.value; save(); applyTheme();
+  } else if (t.id === 'fileImport' && t.files[0]) {
+    t.files[0].text().then(txt => {
+      const j = JSON.parse(txt);
+      if (!j || !Array.isArray(j.tours) || !Array.isArray(j.news)) throw new Error('bad');
+      S = Object.assign(clone(DEFAULTS), j); changed(); applyTheme(); renderSettings(); toast('Settings imported');
+    }).catch(() => toast("That file doesn't look like dashboard settings"));
+  }
+});
+$('#settingsBody').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.test) testItem(b.dataset.test);
+  else if (b.dataset.remove) {
+    const { list, item } = findItem(b.dataset.remove);
+    if (item) { list.splice(list.indexOf(item), 1); changed(); renderSettings(); toast(`Removed ${item.name}`); }
+  } else if (b.dataset.up) {
+    const i = S.relays.findIndex(r => r.id === b.dataset.up);
+    if (i > 0) { [S.relays[i - 1], S.relays[i]] = [S.relays[i], S.relays[i - 1]]; changed(); renderSettings(); }
+  } else if (b.dataset.addTour) {
+    const s = TOUR_SUGGESTIONS.find(x => x.id === b.dataset.addTour);
+    S.tours.push({ ...s, enabled: true }); changed(); renderSettings(); toast(`Added ${s.name}`);
+  } else if (b.dataset.addNews) {
+    const s = NEWS_SUGGESTIONS.find(x => x.id === b.dataset.addNews);
+    S.news.push({ ...s, enabled: true }); changed(); renderSettings(); toast(`Added ${s.name}`);
+  } else if (b.id === 'btnExport') {
+    const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'golf-dashboard-settings.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  } else if (b.id === 'btnReset') {
+    const keepTheme = S.theme;
+    S = clone(DEFAULTS); S.theme = keepTheme; changed(); renderSettings(); toast('Defaults restored');
+  }
+});
+$('#settingsBody').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, d = Object.fromEntries(new FormData(f));
+  if (f.id === 'addTour') {
+    const url = safeUrl(d.url); if (!url) return toast('Please enter a valid web address');
+    const short = d.name.trim().split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 5);
+    S.tours.push({ id: 'c-' + uid(), name: d.name.trim(), short, group: d.group, url, enabled: true });
+  } else if (f.id === 'addNews') {
+    const url = safeUrl(d.url); if (!url) return toast('Please enter a valid web address');
+    S.news.push({ id: 'c-' + uid(), name: d.name.trim(), type: d.type, url, enabled: true });
+  } else if (f.id === 'addRelay') {
+    if (!d.template.includes('{url}') || !safeUrl(d.template.replace('{url}', 'x'))) return toast('The relay address must include {url}');
+    S.relays.push({ id: 'c-' + uid(), name: d.name.trim(), template: d.template.trim(), format: d.format, enabled: true });
+  }
+  changed(); renderSettings(); toast('Added');
+});
+
+/* ------------------------------------------------------------------ *
+ * Main page events
+ * ------------------------------------------------------------------ */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-toggle]');
+  if (t) {
+    const k = t.dataset.toggle;
+    state.open.has(k) ? state.open.delete(k) : state.open.add(k);
+    renderLive(); renderUpcoming();
+    const card = document.querySelector(`[data-toggle="${CSS.escape(k)}"]`);
+    if (card && !state.open.has(k)) card.closest('.card')?.scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  const f = e.target.closest('[data-filter]');
+  if (f) { S.filter = f.dataset.filter; save(); render(); return; }
+  const r = e.target.closest('[data-range]');
+  if (r) { S.calRange = r.dataset.range; save(); renderCalendar(); return; }
+  if (e.target.closest('#btnMoreNews')) { state.showAllNews = !state.showAllNews; renderNews(); }
+});
+$('#btnRefresh').addEventListener('click', () => refresh());
+$('#btnTheme').addEventListener('click', () => {
+  const order = ['auto', 'light', 'dark'];
+  S.theme = order[(order.indexOf(S.theme) + 1) % 3]; save(); applyTheme(); toast(`Theme: ${$('#themeLbl').textContent}`);
+});
+$('#btnSettings').addEventListener('click', openSettings);
+$('#btnClose').addEventListener('click', closeSettings);
+$('#scrim').addEventListener('click', closeSettings);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#drawer').classList.contains('show')) closeSettings();
+  if (e.key === 'Tab' && $('#drawer').classList.contains('show')) { // keep focus inside the drawer
+    const f = $$('#drawer button, #drawer input, #drawer select, #drawer a[href], #drawer label.mini-btn').filter(x => x.offsetParent);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
+    else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+  }
+});
+setInterval(() => { if (!document.hidden && state.lastUpdate) { renderUpdated(); } }, 60e3);
+
+/* ------------------------------------------------------------------ *
+ * Demo data (?demo) – made-up names, for previewing the layout
+ * ------------------------------------------------------------------ */
+const DEMO = /[?&]demo\b/.test(location.search);
+function demoData() {
+  const d = n => new Date(Date.now() + n * DAY);
+  const names = ['Alex Morgan', 'Sam Okafor', 'Jamie Lindqvist', 'Chris Tanaka', 'Robin Alvarez', 'Taylor Brooks', 'Jordan Meyer', 'Casey Novak', 'Riley Chen', 'Drew Patel', 'Morgan Ellis', 'Quinn Harper', 'Avery Rossi', 'Parker Moreau'];
+  const mk = (base) => names.map((n, i) => { const tp = base + Math.floor(i * 0.9); return { order: i + 1, pos: '', name: n, flag: '', country: '', raw: String(tp), toPar: tp, today: -3 + (i % 5), thru: i < 4 ? 14 - i : 'F', rounds: [68 + (i % 4), 70 - (i % 3), 69 + (i % 2)], cut: false }; });
+  const ev1 = { id: 'd1', tourId: 'pga', tourName: 'PGA Tour', tourShort: 'PGA', group: 'men', name: 'Coastal Pines Championship', start: d(-2), end: d(1), state: 'in', detail: 'Round 3 - In Progress', venue: 'Coastal Pines Golf Club', location: 'Monterey, CA', link: 'https://www.espn.com/golf/', players: mk(-14), major: false, team: false, defending: '' };
+  const ev2 = { id: 'd2', tourId: 'lpga', tourName: 'LPGA Tour', tourShort: 'LPGA', group: 'women', name: 'Lakeside Women\'s Classic', start: d(-5), end: d(-2), state: 'post', detail: 'Final', venue: 'Lakeside Country Club', location: 'Orlando, FL', link: 'https://www.espn.com/golf/', players: mk(-18).map((p, i) => ({ ...p, thru: 'F', toPar: i === 0 ? -20 : p.toPar, raw: String(i === 0 ? -20 : p.toPar) })), major: false, team: false, defending: '' };
+  [ev1, ev2].forEach(ev => { let r = 0; ev.players.forEach((p, i, a) => { if (i === 0 || p.toPar !== a[i - 1].toPar) r = i + 1; p._r = r; }); ev.players.forEach(p => p.pos = (ev.players.filter(q => q._r === p._r).length > 1 ? 'T' : '') + p._r); });
+  const cal = [
+    { id: 'd1', name: ev1.name, start: ev1.start, end: ev1.end, tourId: 'pga', tourName: 'PGA Tour', tourShort: 'PGA', group: 'men', link: ev1.link },
+    { id: 'd2', name: ev2.name, start: ev2.start, end: ev2.end, tourId: 'lpga', tourName: 'LPGA Tour', tourShort: 'LPGA', group: 'women', link: ev2.link },
+    { id: 'd3', name: 'Highland Links Open', start: d(4), end: d(7), tourId: 'eur', tourName: 'DP World Tour', tourShort: 'DPWT', group: 'men', link: 'https://www.espn.com/golf/' },
+    { id: 'd4', name: 'Desert Springs Invitational', start: d(11), end: d(13), tourId: 'liv', tourName: 'LIV Golf', tourShort: 'LIV', group: 'men', link: 'https://www.espn.com/golf/' },
+    { id: 'd5', name: 'The Masters', start: d(40), end: d(43), tourId: 'pga', tourName: 'PGA Tour', tourShort: 'PGA', group: 'men', link: 'https://www.espn.com/golf/' },
+  ].map(c => ({ ...c, major: isMajor(c.name), team: false }));
+  const news = [
+    ['Morgan surges into Coastal Pines lead with bogey-free 64', 'ESPN Golf', -0.05],
+    ['Five things we learned from round two at Coastal Pines', 'BBC Sport Golf', -0.3],
+    ['Highland Links Open preview: field, odds and course guide', 'Sky Sports Golf', -0.6],
+    ['Lakeside Women\'s Classic: Okafor closes with 65 to win by two', 'The Guardian Golf', -2.2],
+    ['Equipment: the new drivers players are testing this season', 'Golf Digest', -1.1],
+    ['Desert Springs Invitational field confirmed as stars commit', 'Golfweek', -1.6],
+  ].map(([title, source, off]) => ({ title, source, link: 'https://example.com/', desc: 'Sample story text for demo mode. Real headlines come from your news sources.', date: d(off), img: '' }));
+  state.events = [ev1, ev2]; state.calendar = cal; state.news = news; state.loading = false; state.lastUpdate = new Date();
+}
+
+/* ------------------------------------------------------------------ *
+ * Start
+ * ------------------------------------------------------------------ */
+applyTheme();
+if (DEMO) { demoData(); render(); }
+else {
+  // show cached results instantly, then refresh
+  try {
+    const cachedTours = S.tours.filter(t => t.enabled).map(t => cacheGet('tour:' + t.url)).filter(Boolean).map(deserialise);
+    if (cachedTours.length) {
+      state.events = cachedTours.flatMap(c => c.events);
+      state.calendar = [];
+      S.tours.filter(t => t.enabled).forEach(t => { const c = cacheGet('tour:' + t.url); if (c) deserialise(c).calendar.forEach(x => state.calendar.push({ ...x, tourId: t.id, tourName: t.name, tourShort: t.short || t.name, group: t.group, major: isMajor(x.name), team: TEAM_EVENTS.test(x.name), link: x.id ? `https://www.espn.com/golf/leaderboard/_/tournamentId/${encodeURIComponent(x.id)}` : '' })); });
+      state.news = S.news.filter(n => n.enabled).flatMap(n => { const c = cacheGet('news:' + n.url); return c ? deserialise(c).map(i => ({ ...i, source: n.name })) : []; }).sort((a, b) => (b.date || 0) - (a.date || 0));
+      state.loading = false;
+    }
+  } catch {}
+  render();
+  refresh();
+}
+})();
+</script>
+</body>
+</html>
